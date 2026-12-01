@@ -138,32 +138,63 @@ const Draw = {
   },
 
   // Hasseho diagram: levels[i] = úroveň prvku, covers = [[dolný, horný], ...]
+  // Skúša rôzne rozloženia a vyberie to, kde hrany neidú cez cudzie prvky a čo najmenej sa križujú.
   hasse(labels, levels, covers) {
-    const n = labels.length;
-    const maxL = Math.max(...levels);
+    const n = labels.length, maxL = Math.max(...levels);
     const rows = U.range(maxL + 1).map(l => U.range(n).filter(i => levels[i] === l));
-    // jednoduché zoradenie podľa barycentra nižších susedov (menej kríženia)
-    const xOf = {};
-    rows.forEach((r, l) => {
-      if (l > 0) {
-        r.sort((a, b) => bary(a) - bary(b));
-      }
-      r.forEach((v, k) => { xOf[v] = (k + 1) / (r.length + 1); });
-    });
-    function bary(v) {
-      const low = covers.filter(([a, b]) => b === v).map(([a]) => xOf[a]).filter(x => x !== undefined);
-      return low.length ? low.reduce((s, x) => s + x, 0) / low.length : 0.5;
+    const wOf = i => Math.max(26, labels[i].length * 8 + 12);
+    const W = Math.max(320, Math.max(...rows.map(r => r.reduce((s, i) => s + wOf(i) + 26, 0))) + 60);
+    const H = (maxL + 1) * 75 + 20;
+
+    const place = random => {
+      const pos = Array(n);
+      rows.forEach((r, l) => {
+        const order = random ? U.shuffle(r) : r;
+        const step = W / (order.length + 1);
+        order.forEach((v, k) => {
+          const half = wOf(v) / 2 + 4;
+          const shift = random ? (Math.random() - 0.5) * step * (order.length === 1 ? 1.2 : 0.7) : 0;
+          pos[v] = [Math.min(W - half, Math.max(half, step * (k + 1) + shift)), H - 30 - l * 75];
+        });
+      });
+      return pos;
+    };
+
+    const cost = pos => {
+      let c = 0;
+      rows.forEach(r => r.forEach((i, a) => r.slice(a + 1).forEach(j => {
+        if (Math.abs(pos[i][0] - pos[j][0]) < (wOf(i) + wOf(j)) / 2 + 10) c += 1000;
+      })));
+      covers.forEach(([a, b], k) => {
+        const [x1, y1] = pos[a], [x2, y2] = pos[b];
+        c += Math.abs(x1 - x2) / W;
+        for (let v = 0; v < n; v++) {
+          if (v === a || v === b || levels[v] <= levels[a] || levels[v] >= levels[b]) continue;
+          const x = x1 + (x2 - x1) * (pos[v][1] - y1) / (y2 - y1);
+          if (Math.abs(x - pos[v][0]) < wOf(v) / 2 + 14) c += 200;
+        }
+        covers.slice(k + 1).forEach(([p, q]) => {
+          if (a === p || a === q || b === p || b === q) return;
+          const side = (s, t, r) => Math.sign((t[0] - s[0]) * (r[1] - s[1]) - (t[1] - s[1]) * (r[0] - s[0]));
+          if (side(pos[a], pos[b], pos[p]) * side(pos[a], pos[b], pos[q]) < 0 &&
+              side(pos[p], pos[q], pos[a]) * side(pos[p], pos[q], pos[b]) < 0) c += 5;
+        });
+      });
+      return c;
+    };
+
+    let pos = place(false), best = cost(pos);
+    for (let t = 0; t < 400; t++) {
+      const cand = place(true), c = cost(cand);
+      if (c < best) { best = c; pos = cand; }
     }
-    const maxW = Math.max(...rows.map(r => r.length));
-    const W = Math.max(320, maxW * 100), H = (maxL + 1) * 75 + 20;
-    const pos = U.range(n).map(i => [xOf[i] * W, H - 30 - levels[i] * 75]);
+
     let s = `<svg class="gsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
     for (const [a, b] of covers) {
       s += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" class="edge"/>`;
     }
     pos.forEach(([x, y], i) => {
-      const w = Math.max(26, labels[i].length * 8 + 12);
-      s += `<rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="24" rx="12" class="hnode"/>` +
+      s += `<rect x="${x - wOf(i) / 2}" y="${y - 12}" width="${wOf(i)}" height="24" rx="12" class="hnode"/>` +
         `<text x="${x}" y="${y}" class="nlabel">${U.esc(labels[i])}</text>`;
     });
     return s + '</svg>';

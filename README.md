@@ -10,25 +10,28 @@ a ukáže celý postup riešenia.
 
 ## ✨ Funkcie
 
-- 📝 **Zápočtový test** – 3 úlohy × 5 bodov, 50 minút, ako na skutočnej písomke
-  - *Zápočet A* – formula a systém formúl, rezolučná metóda, vlastnosti relácie (podľa tabule)
-  - *Zápočet B* – zväz a komplementy, grafová postupnosť, matica susednosti (podľa vzoru Z-05)
-  - *Mix* – všetko
-- 🎯 **Precvičovanie** – 12 typov príkladov, ku každému kontrola po častiach a riešenie krok po kroku:
+- 🔀 **Prepínač Zápočet 1 / Zápočet 2 / Všetko** – podľa neho sa zobrazia testy, príklady, kvíz aj teória
+  - *Zápočet 1* – logika, rezolučná metóda, boolovské funkcie, binárne relácie
+  - *Zápočet 2* – od čiastočne usporiadaných množín po kostry grafu
+- 📝 **Zápočtový test** – 3 úlohy × 5 bodov, 50 minút (Zápočet 1; Zápočet 2 – skupina A, skupina B a celý rozsah; Mix)
+- 🎯 **Precvičovanie** – 15 typov príkladov, ku každému kontrola po častiach a riešenie krok po kroku:
   - tautológia / kontradikcia / splniteľná formula (pravdivostná tabuľka)
   - splniteľnosť a vyplývanie S ⊨ φ
   - prepis do klauzúl (KT)
-  - rezolučná metóda (S ⊨ φ) – rezolučné odvodenie F aj zrýchlená metóda
+  - rezolučná metóda (S ⊨ φ) – rezolučná tabuľka ako na cvičeniach, ohodnotenie odzadu
   - splniteľnosť systému klauzúl
   - boolovská funkcia – NDT, NKT, MDT, MKT, Karnaughova mapa
   - vlastnosti binárnej relácie (R, S, AS, T, ekvivalencia, čiastočné usporiadanie)
+  - význačné prvky, h(M), sup M, d(M), inf M
   - Hasseho diagram, zväz, komplementy, distributívnosť
-  - grafová postupnosť s parametrom k (Havlova veta)
+  - grafová postupnosť s parametrom k (Havlova veta aj s nakreslením grafu)
   - vzdialenosti, polomer a stred z matice susednosti (matice B⁽ᵏ⁾)
+  - súvislosť a vzdialenosti z matice incidencie alebo susednosti
   - počet kostier (det(D − B))
   - stred, polomer a priemer stromu
-- 🧠 **ABC kvíz z teórie** – 73 otázok s vysvetlením, zlé a obľúbené otázky
-- 📘 **Teória** – vysvetlenie každej témy s príkladmi a tipmi na pasce
+  - počet vrcholov z grafu a jeho komplementu
+- 🧠 **ABC kvíz z teórie** – 84 otázok s vysvetlením, zlé a obľúbené otázky
+- 📘 **Teória** – vysvetlenie tém, príklady z prednášok a cvičení, dva skúšobné testy na zápočet 2
 - 📊 **História** testov s detailom, body a riešeniami
 - 🌙 Tmavý / svetlý režim
 

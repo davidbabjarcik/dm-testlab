@@ -3,7 +3,7 @@
 // Teória podľa prednášok (Myšková, DM FEI TUKE). practice = id úloh na precvičenie.
 const THEORY = [
   {
-    id: 'semantika', topic: 'logic', title: 'Formuly, tautológia, splniteľnosť',
+    id: 'semantika', zp: 1, topic: 'logic', title: 'Formuly, tautológia, splniteľnosť',
     practice: ['formula-type'],
     html: `
 <p><b>Pravdivostné ohodnotenie</b> priradí každej premennej 0 alebo 1. Hodnotu formuly vypočítame podľa tabuliek spojok:</p>
@@ -29,7 +29,7 @@ const THEORY = [
 </ul>`
   },
   {
-    id: 'vyplyvanie', topic: 'logic', title: 'Vyplývanie S ⊨ φ',
+    id: 'vyplyvanie', zp: 1, topic: 'logic', title: 'Vyplývanie S ⊨ φ',
     practice: ['entail'],
     html: `
 <p><b>S ⊨ φ</b> (φ vyplýva zo S) ⇔ φ je pravdivá pri <i>každom</i> ohodnotení, pri ktorom sú pravdivé všetky formuly zo S.</p>
@@ -45,7 +45,7 @@ const THEORY = [
 </ol>`
   },
   {
-    id: 'kt', topic: 'logic', title: 'Klauzuly, KT/DT, NDT/NKT, Karnaughova mapa',
+    id: 'kt', zp: 1, topic: 'logic', title: 'Klauzuly, KT/DT, NDT/NKT, Karnaughova mapa',
     practice: ['cnf', 'boolean-min'],
     html: `
 <ul>
@@ -73,7 +73,7 @@ u ⇒ (y ∧ z) |=| ¬u ∨ (y ∧ z) |=| (¬u ∨ y) ∧ (¬u ∨ z) → 2 klau
 <p>Napr. (¬x ∧ ¬y ∧ ¬z) ∨ (¬x ∧ y ∧ ¬z) |=| ¬x ∧ ¬z, lebo y ∨ ¬y |=| T.</p>`
   },
   {
-    id: 'rezolucia', topic: 'logic', title: 'Rezolučná metóda',
+    id: 'rezolucia', zp: 1, topic: 'logic', title: 'Rezolučná metóda',
     practice: ['resolution', 'clauses-sat'],
     html: `
 <p><b>Pravidlo rezolúcie:</b> z klauzúl α ∨ ¬l a β ∨ l odvodíme <b>rezolventu</b> α ∨ β. Z l a ¬l odvodíme <b>prázdnu klauzulu F</b> (spor).</p>
@@ -102,7 +102,7 @@ u ⇒ (y ∧ z) |=| ¬u ∨ (y ∧ z) |=| (¬u ∨ y) ∧ (¬u ∨ z) → 2 klau
 <p>Nový systém K(p) = K≠(p) ∪ K₀₁(p) už p neobsahuje a je splniteľný ⇔ K je splniteľný. Opakuj pre ďalšie premenné. Ak vznikne F, systém je nesplniteľný. Ak zmiznú všetky klauzuly, je splniteľný. Ohodnotenie potom dopočítaš spätne.</p>`
   },
   {
-    id: 'relacie', topic: 'rel', title: 'Binárne relácie a ich vlastnosti',
+    id: 'relacie', zp: 1, topic: 'rel', title: 'Binárne relácie a ich vlastnosti',
     practice: ['relation-props'],
     html: `
 <p><b>Binárna relácia</b> na A je ľubovoľná podmnožina R ⊆ A × A. Zobrazujeme ju maticou (1 = dvojica je v R) alebo grafom (šípka a → b).</p>
@@ -124,100 +124,5 @@ u ⇒ (y ∧ z) |=| ¬u ∨ (y ∧ z) |=| (¬u ∨ y) ∧ (¬u ∨ z) → 2 klau
 <li>Pri tranzitívnosti kontroluj aj dvojice so slučkou a prípady a = c: z (1, 2), (2, 1) treba (1, 1)!</li>
 </ul></div>
 <p><b>Zobrazenie</b> je relácia, kde každé a má práve jeden obraz. Injektívne = rôzne vzory majú rôzne obrazy, surjektívne = každé b má vzor, bijektívne = oboje (len vtedy je f⁻¹ zobrazenie).</p>`
-  },
-  {
-    id: 'zvazy', topic: 'rel', title: 'Hasseho diagram, zväzy, komplementy',
-    practice: ['lattice'],
-    html: `
-<p><b>Hasseho diagram</b> čiastočne usporiadanej množiny (A, R): menšie prvky kreslíme nižšie a hranou spojíme a, b iba vtedy, keď <b>b pokrýva a</b> (a < b a neexistuje x s a < x < b). Slučky ani „tranzitívne“ hrany sa nekreslia.</p>
-<ul>
-<li><b>Najväčší / najmenší prvok</b> – je v relácii so všetkými. <b>Maximálny / minimálny</b> – nad ním / pod ním už nič nie je (môže ich byť viac).</li>
-<li><b>Supremum (spojenie) x ∨ y</b> = najmenšie spoločné horné ohraničenie. <b>Infimum (priesek) x ∧ y</b> = najväčšie spoločné dolné ohraničenie.</li>
-<li><b>Zväz</b> = každé dve prvky majú spojenie aj priesek.</li>
-</ul>
-<div class="tip"><b>Pozor pri (A, ⊆):</b> spojenie nie je vždy zjednotenie! Ak A = {∅, {a}, {c}, {b,d}, …} a {c} ∪ {b,d} = {b,c,d} ∉ A, spojením je najmenšia množina z A, ktorá obe obsahuje (napr. {a,b,c,d}). Priesek = najväčšia množina z A obsiahnutá v oboch.</div>
-<p>V (D(n), |): spojenie = NSN, priesek = NSD (ak patria do A).</p>
-<p><b>Komplement</b> prvku x je x′ s vlastnosťou x ∧ x′ = 0 (najmenší prvok) a x ∨ x′ = I (najväčší prvok). Prvok môže mať 0, 1 alebo viac komplementov.</p>
-<ul>
-<li><b>Komplementárny zväz</b> – každý prvok má aspoň jeden komplement.</li>
-<li><b>Distributívny zväz</b> – platí x ∧ (y ∨ z) = (x ∧ y) ∨ (x ∧ z). Je distributívny ⇔ neobsahuje podzväz N₅ ani M₅.</li>
-<li><b>Boolovský zväz</b> = distributívny + komplementárny. Každý prvok má <b>práve jeden</b> komplement (napr. (P(M), ⊆)).</li>
-</ul>
-<div class="tip"><b>Rýchly test distributívnosti:</b> ak má nejaký prvok dva rôzne komplementy, zväz nie je distributívny.</div>
-<p><b>Postup pri úlohe so zväzom:</b></p>
-<ol>
-<li>Zoraď prvky podľa „výšky“ a nakresli pokrytia.</li>
-<li>Pre každú neporovnateľnú dvojicu nájdi sup a inf. Ak všetky existujú, je to zväz.</li>
-<li>Komplementy hľadaj medzi prvkami, ktorých priesek s x je 0: skontroluj, či je ich spojenie I.</li>
-</ol>`
-  },
-  {
-    id: 'grafy', topic: 'graph', title: 'Grafy, stupne, Havlova veta',
-    practice: ['havel'],
-    html: `
-<p><b>Graf</b> G = (V, H), H obsahuje dvojprvkové podmnožiny V. <b>Stupeň</b> δ(v) = počet hrán pri v.</p>
-<ul>
-<li><b>Σ δ(v) = 2|H|</b>, preto je počet vrcholov nepárneho stupňa vždy párny.</li>
-<li>V grafe s n vrcholmi je 0 ≤ δ(v) ≤ n − 1.</li>
-<li>Kₙ – kompletný graf, Dₙ – diskrétny (bez hrán), K<sub>m,n</sub> – kompletný bipartitný.</li>
-</ul>
-<p><b>Havlova veta:</b> nech s₁ ≥ s₂ ≥ … ≥ sₙ. Postupnosť je grafová ⇔ je grafová postupnosť s₂ − 1, …, s<sub>s₁+1</sub> − 1, s<sub>s₁+2</sub>, …, sₙ.<br>
-Teda: <b>zober najväčšie číslo s₁, vyhoď ho a od nasledujúcich s₁ čísel odčítaj 1</b>. Zoraď a opakuj.</p>
-<div class="havel">
-<div><u>6</u>, <b>6, 5, 3, 3, 3, 2</b></div>
-<div><u>5</u>, <b>4, 2, 2, 2, 1</b></div>
-<div><u>3</u>, <b>1, 1, 1</b>, 0</div>
-<div>0, 0, 0, 0 <span class="oktxt">✔ grafová</span></div></div>
-<p>Ak vznikne záporné číslo alebo s₁ je väčšie ako počet zvyšných čísel, postupnosť <b>nie je</b> grafová.</p>
-<div class="tip"><b>Úloha s k</b> (napr. 2, 6, 6, 5, k, 3, 3):
-<ol>
-<li>k ≤ n − 1.</li>
-<li>Súčet musí byť párny → parita k.</li>
-<li>Vrchol stupňa n − 1 je spojený so všetkými, takže nikto nemá stupeň 0. Dva takéto vrcholy → každý má stupeň aspoň 2.</li>
-<li>Zvyšné kandidáty over Havlovou vetou.</li>
-</ol>
-Napíš zdôvodnenie aj pre hodnoty, ktoré nevyhovujú!</div>
-<p><b>Súvislosť:</b> sled (môže sa opakovať čokoľvek), ťah (neopakujú sa hrany), cesta (neopakujú sa vrcholy ani hrany), kružnica (uzavretá cesta dĺžky ≥ 3). Súvislý graf má aspoň |V| − 1 hrán. Most = hrana, artikulácia = vrchol, ktorých odstránenie poruší súvislosť.</p>`
-  },
-  {
-    id: 'vzdialenosti', topic: 'graph', title: 'Vzdialenosti a matica susednosti',
-    practice: ['matrix-dist'],
-    html: `
-<p><b>Vzdialenosť</b> d(u, v) = dĺžka najkratšej cesty. <b>Excentricita</b> e(u) = max d(u, v). <b>Polomer</b> r(G) = min e(u), <b>priemer</b> P(G) = max e(u), <b>stred</b> = vrcholy s e(u) = r(G). Platí r ≤ P ≤ 2r.</p>
-<p><b>Matica susednosti</b> B: bᵢⱼ = 1 ⇔ {vᵢ, vⱼ} je hrana. Je symetrická, na diagonále sú nuly, súčet riadku = stupeň.</p>
-<p><b>Výpočet vzdialeností „bez kreslenia“ (podľa prednášky):</b></p>
-<ol>
-<li>B⁽¹⁾ = B + jednotky na diagonále.</li>
-<li>B⁽ᵏ⁾ = B⁽ᵏ⁻¹⁾ · B⁽¹⁾ s <b>boolovským</b> násobením a sčítaním (1 + 1 = 1).</li>
-<li>b⁽ᵏ⁾ᵢⱼ = 1 ⇔ d(vᵢ, vⱼ) ≤ k, teda d(vᵢ, vⱼ) = najmenšie k, pre ktoré je b⁽ᵏ⁾ᵢⱼ = 1.</li>
-</ol>
-<div class="tip"><b>Rýchly trik:</b> prvok (i, j) v B⁽ᵏ⁺¹⁾ je 1 ⇔ niektorý sused vᵢ (alebo vᵢ sám) má v riadku B⁽ᵏ⁾ na pozícii j jednotku. Teda: OR riadkov všetkých susedov.
-<ul>
-<li>Vzdialenosť <b>presne 3</b> = nula v B⁽²⁾, jednotka v B⁽³⁾.</li>
-<li>Vzdialenosť <b>&gt; 3</b> = nula aj v B⁽³⁾.</li>
-</ul></div>
-<p>Excentricitu vrchola vᵢ prečítaš ako najmenšie k, pri ktorom je celý i-ty riadok B⁽ᵏ⁾ jednotkový.</p>
-<p><b>Matica incidencie</b> A (vrcholy × hrany): v každom stĺpci sú práve dve jednotky. Platí A · Aᵀ = B + D.</p>`
-  },
-  {
-    id: 'stromy', topic: 'graph', title: 'Stromy a kostry',
-    practice: ['tree-center', 'spanning'],
-    html: `
-<ul>
-<li><b>Strom</b> = súvislý graf bez kružníc. Má |H| = |V| − 1 hrán a aspoň 2 listy (vrcholy stupňa 1). Medzi každými dvoma vrcholmi vedie práve jedna cesta.</li>
-<li><b>Les</b> = graf, ktorého komponenty sú stromy.</li>
-</ul>
-<p><b>Stred stromu:</b> opakovane odstraňuj všetky listy.</p>
-<ul>
-<li>Ostane <b>jeden vrchol</b> → to je stred, r(T) = počet iterácií, P(T) = 2r(T).</li>
-<li>Ostane <b>jedna hrana</b> → stred sú jej 2 vrcholy, r(T) = počet iterácií + 1, P(T) = 2r(T) − 1.</li>
-</ul>
-<p><b>Kostra</b> grafu G = faktor (obsahuje všetky vrcholy), ktorý je stromom. Existuje ⇔ G je súvislý. Hrany kostry sú <b>vetvy</b>, ostatné <b>tetivy</b>. Pridanie tetivy vytvorí práve jednu kružnicu (fundamentálny systém kružníc, ich počet je |H| − |V| + 1).</p>
-<p><b>Počet kostier:</b></p>
-<ul>
-<li>Kₙ má nⁿ⁻² kostier (Cayley), napr. K₄ → 16.</li>
-<li>Všeobecne: zostroj D − B (D = diagonálna matica stupňov, B = matica susednosti), vyškrtni i-ty riadok a i-ty stĺpec a vypočítaj determinant. To je počet kostier.</li>
-</ul>
-<div class="tip">Determinant 3×3 rátaj Sarrusovým pravidlom, 4×4 rozvojom podľa riadku s nulami. Vyškrtni ten vrchol, ktorý dá najviac núl.</div>`
   }
 ];

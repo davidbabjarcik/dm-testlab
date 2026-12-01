@@ -79,5 +79,22 @@ const QUESTIONS = [
   { id: 222, topic: 'graph', q: 'Pre komplement Gᶜ grafu G s n vrcholmi platí', a: 'G ∪ Gᶜ = Dₙ', b: 'G ∪ Gᶜ = Kₙ', c: 'Gᶜ = G', correct: 'b', e: 'Gᶜ má presne tie hrany, ktoré G nemá.' },
   { id: 223, topic: 'graph', q: 'Most je', a: 'hrana, ktorej odstránenie poruší súvislosť grafu', b: 'vrchol stupňa 1', c: 'najdlhšia hrana grafu', correct: 'a', e: 'Artikulácia je vrchol s rovnakou vlastnosťou.' },
   { id: 224, topic: 'graph', q: 'Pridaním tetivy ku kostre vznikne', a: 'práve jedna kružnica', b: 'nesúvislý graf', c: 'nový strom', correct: 'a', e: 'Tieto kružnice tvoria fundamentálny systém kružníc.' },
-  { id: 225, topic: 'graph', q: 'Kompletný bipartitný graf K₂,₃ má', a: '5 vrcholov a 6 hrán', b: '5 vrcholov a 10 hrán', c: '6 vrcholov a 5 hrán', correct: 'a', e: 'K_m,n má m + n vrcholov a m · n hrán.' }
+  { id: 225, topic: 'graph', q: 'Kompletný bipartitný graf K₂,₃ má', a: '5 vrcholov a 6 hrán', b: '5 vrcholov a 10 hrán', c: '6 vrcholov a 5 hrán', correct: 'a', e: 'K_m,n má m + n vrcholov a m · n hrán.' },
+
+  // ---------- DOPLNENÉ K ZÁPOČTU 2 (prednášky a cvičenia) ----------
+  { id: 124, topic: 'rel', q: 'Musí supremum množiny M patriť do M?', a: 'áno, vždy', b: 'nie, stačí, že patrí do celej množiny A', c: 'nie, nemusí patriť ani do A', correct: 'b', e: 'Horné ohraničenia hľadáme v celej A. Ak sup M patrí do M, je to zároveň najväčší prvok M.' },
+  { id: 125, topic: 'rel', q: 'A = {1, 2, 3, 12, 18, 36} s reláciou deliteľnosti. Čomu sa rovná sup {2, 3}?', a: '6', b: '12', c: 'neexistuje', correct: 'c', e: 'h({2, 3}) = {12, 18, 36}. Prvky 12 a 18 sú neporovnateľné, preto táto množina nemá najmenší prvok. Číslo 6 nepatrí do A.' },
+  { id: 126, topic: 'rel', q: 'Ako vyzerá Hasseho diagram množiny {1, 2, 3, 6} s reláciou ≤?', a: 'kosoštvorec', b: 'jeden reťazec 1 – 2 – 3 – 6', c: 'štyri nespojené body', correct: 'b', e: 'Pri ≤ sú každé dva prvky porovnateľné. Kosoštvorec vznikne pri deliteľnosti.' },
+  { id: 127, topic: 'rel', q: 'Čiastočne usporiadaná množina má dva maximálne prvky. Čo platí?', a: 'najväčší prvok neexistuje', b: 'oba sú najväčšie', c: 'najväčší je ten, ktorý je v diagrame vyššie', correct: 'a', e: 'Najväčší prvok by bol jediným maximálnym prvkom.' },
+  { id: 226, topic: 'graph', q: 'Pri výpočte vyšlo B⁽³⁾ = B⁽²⁾ a v matici sú nuly. Čo z toho vyplýva?', a: 'graf je súvislý', b: 'graf nie je súvislý', c: 'treba vypočítať ešte B⁽⁴⁾', correct: 'b', e: 'Ďalšie matice sa už nezmenia, takže medzi niektorými vrcholmi nie je cesta.' },
+  { id: 227, topic: 'graph', q: 'Kedy platí d(vᵢ, vⱼ) = 3 pre dva rôzne vrcholy?', a: 'v B⁽²⁾ je 0 a v B⁽³⁾ je 1', b: 'v B⁽³⁾ je 1', c: 'v B⁽³⁾ je 0', correct: 'a', e: 'Jednotka v B⁽³⁾ hovorí iba d ≤ 3. Nula v B⁽²⁾ pridáva, že d > 2.' },
+  { id: 228, topic: 'graph', q: 'Graf má 15 hrán a jeho komplement 13 hrán. Koľko má vrcholov?', a: '7', b: '8', c: '28', correct: 'b', e: 'n(n − 1)/2 = 28, teda n = 8.' },
+  { id: 229, topic: 'graph', q: 'Ako rýchlo skontrolovať maticu D − B?', a: 'súčet každého riadka je 0', b: 'na diagonále sú samé nuly', c: 'jej determinant je počet kostier', correct: 'a', e: 'Na diagonále je stupeň a za každú hranu je v riadku −1. Determinant celej matice je 0, preto treba jeden riadok a stĺpec vynechať.' },
+  { id: 230, topic: 'graph', q: 'Determinant matice 4 × 4 vypočítaš', a: 'Sarrusovým pravidlom', b: 'rozvojom podľa riadka alebo stĺpca', c: 'súčinom prvkov na diagonále', correct: 'b', e: 'Sarrusovo pravidlo platí iba pre 3 × 3. Rozvíjaj podľa riadka s najväčším počtom núl a pozor na znamienka.' },
+  { id: 231, topic: 'graph', q: 'Ako z Havlovho postupu nakreslíš graf?', a: 'škrtnutý vrchol spojíš s vrcholmi, od ktorých si odčítal 1', b: 'spojíš všetky vrcholy s rovnakým stupňom', c: 'spojíš každé dva susedné čísla v postupnosti', correct: 'a', e: 'Písmeno vrchola nechaj pri jeho čísle aj po preusporiadaní. Na konci skontroluj stupne.' },
+  { id: 232, topic: 'graph', q: 'Čo v matici incidencie znamená jeden stĺpec?', a: 'jednu hranu', b: 'jeden vrchol', c: 'jednu cestu', correct: 'a', e: 'Dve jednotky v stĺpci ukazujú koncové vrcholy hrany.' }
 ];
+
+// Zápočet, ku ktorému otázka patrí (zápočet 2 = od čiastočne usporiadaných množín)
+const ZP2_REL_QUESTIONS = new Set([113, 114, 115, 116, 117, 118, 119, 120, 121, 124, 125, 126, 127]);
+QUESTIONS.forEach(q => { q.zp = q.topic === 'graph' || ZP2_REL_QUESTIONS.has(q.id) ? 2 : 1; });

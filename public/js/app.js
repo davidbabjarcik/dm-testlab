@@ -30,6 +30,38 @@ let timerInterval = null;
 
 const $ = id => document.getElementById(id);
 
+// Zvolený zápočet: 1, 2 alebo 0 (všetko)
+const ZP_NAMES = { 1: 'Zápočet 1', 2: 'Zápočet 2', 0: 'Všetko' };
+const ZP_DESC = {
+  1: 'Výroková logika, rezolučná metóda, boolovské funkcie a binárne relácie.',
+  2: 'Od čiastočne usporiadaných množín po kostry grafu.',
+  0: 'Celý semester spolu.'
+};
+const inZp = x => !settings.zp || x.zp === settings.zp;
+const topicName = tp => tp.id !== 'rel' || !settings.zp ? tp.name : settings.zp === 1 ? 'Binárne relácie' : 'Usporiadania a zväzy';
+
+function setZp(zp) {
+  settings.zp = zp;
+  Store.save('settings', settings);
+  renderZp();
+}
+
+function renderZp() {
+  document.querySelectorAll('.zp-btn').forEach(b => {
+    const on = Number(b.dataset.zp) === settings.zp;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  $('zpDesc').textContent = ZP_DESC[settings.zp];
+  const pool = QUESTIONS.filter(inZp);
+  $('qCount').textContent = pool.length;
+  $('quizButtons').innerHTML = `<button class="btn-primary" onclick="startQuiz('all')">Náhodný kvíz</button>` +
+    TOPICS.filter(tp => pool.some(q => q.topic === tp.id))
+      .map(tp => `<button class="btn-secondary" onclick="startQuiz('${tp.id}')">${topicName(tp)}</button>`).join('');
+  renderExamButtons();
+  renderTheory();
+}
+
 function showScreen(name) {
   document.querySelectorAll('[data-screen]').forEach(s => { s.style.display = s.dataset.screen === name ? 'block' : 'none'; });
   window.scrollTo(0, 0);
@@ -125,9 +157,11 @@ let practice = { id: null, task: null, checked: false };
 
 function renderPracticeList() {
   const box = $('practiceList');
+  $('practiceListTitle').textContent = `Precvičovanie – ${ZP_NAMES[settings.zp]}`;
   box.innerHTML = TOPICS.map(tp => {
-    const items = Object.values(Tasks).filter(t => t.topic === tp.id);
-    return `<div class="card"><h3>${tp.icon} ${tp.name}</h3><div class="gen-grid">` +
+    const items = Object.values(Tasks).filter(t => t.topic === tp.id && inZp(t));
+    if (!items.length) return '';
+    return `<div class="card"><h3>${tp.icon} ${topicName(tp)}</h3><div class="gen-grid">` +
       items.map(t => {
         const s = stats[t.id];
         const pct = s && s.max ? Math.round(100 * s.pts / s.max) : null;
@@ -243,11 +277,10 @@ function startQuiz(type) {
   let pool;
   if (type === 'wrong') pool = QUESTIONS.filter(q => wrongQ.includes(q.id));
   else if (type === 'fav') pool = QUESTIONS.filter(q => favQ.includes(q.id));
-  else if (type === 'all') pool = QUESTIONS;
-  else pool = QUESTIONS.filter(q => q.topic === type);
+  else pool = QUESTIONS.filter(q => inZp(q) && (type === 'all' || q.topic === type));
   if (!pool.length) { alert(type === 'wrong' ? 'Nemáš žiadne zlé otázky 👍' : 'Nemáš žiadne obľúbené otázky ⭐'); return; }
   const qs = U.shuffle(pool).slice(0, QUIZ_SIZE).map(q => ({ ...q, order: U.shuffle(['a', 'b', 'c']) }));
-  quiz = { type, qs, i: 0, score: 0, answered: false, answers: [], start: new Date().toLocaleString('sk-SK') };
+  quiz = { type, zp: settings.zp, qs, i: 0, score: 0, answered: false, answers: [], start: new Date().toLocaleString('sk-SK') };
   showScreen('quiz');
   startTimer(QUIZ_TIME, $('quizTimer'), endQuiz);
   showQuizQuestion();
@@ -301,7 +334,7 @@ function endQuiz() {
   const total = quiz.qs.length;
   const percent = Math.round(100 * quiz.score / total);
   const names = { random: 'ABC kvíz', all: 'ABC kvíz', wrong: 'ABC – zlé otázky', fav: 'ABC – obľúbené', logic: 'ABC – logika', rel: 'ABC – relácie a zväzy', graph: 'ABC – grafy' };
-  const entry = { id: Date.now(), type: 'quiz', name: names[quiz.type] || 'ABC kvíz', start: quiz.start, score: quiz.score, total, percent, answers: quiz.answers };
+  const entry = { id: Date.now(), type: 'quiz', name: (names[quiz.type] || 'ABC kvíz') + (quiz.zp && !['wrong', 'fav'].includes(quiz.type) ? ` (${ZP_NAMES[quiz.zp]})` : ''), start: quiz.start, score: quiz.score, total, percent, answers: quiz.answers };
   histList.push(entry);
   Store.save('history', histList);
   quiz = null;
@@ -390,18 +423,22 @@ function removeFromList(kind, id) {
 // =======================
 // TEÓRIA
 // =======================
+const THEORY_GROUPS = [{ id: 'prep2', name: 'Príprava na zápočet 2', icon: '📌' }, ...TOPICS];
+
 function renderTheory() {
-  $('theoryNav').innerHTML = TOPICS.map(tp =>
-    `<div class="tnav-group"><div class="tnav-h">${tp.icon} ${tp.name}</div>` +
-    THEORY.filter(t => t.topic === tp.id).map(t => `<button class="tnav-btn" data-tid="${t.id}" onclick="openTheory('${t.id}')">${t.title}</button>`).join('') +
-    '</div>').join('');
+  $('theoryNav').innerHTML = THEORY_GROUPS.map(tp => {
+    const items = THEORY.filter(t => t.topic === tp.id && inZp(t));
+    return items.length ? `<div class="tnav-group"><div class="tnav-h">${tp.icon} ${topicName(tp)}</div>` +
+      items.map(t => `<button class="tnav-btn" data-tid="${t.id}" onclick="openTheory('${t.id}')">${t.title}</button>`).join('') +
+      '</div>' : '';
+  }).join('');
 }
 
 function openTheory(id) {
-  const t = THEORY.find(x => x.id === id) || THEORY[0];
+  const t = THEORY.find(x => x.id === id) || (settings.zp === 2 && THEORY.find(x => x.id === 'plan2')) || THEORY[0];
   document.querySelectorAll('.tnav-btn').forEach(b => b.classList.toggle('on', b.dataset.tid === t.id));
-  $('theoryContent').innerHTML = `<h2>${t.title}</h2>${t.html}` +
-    `<div class="practice-links">Precvičiť: ${t.practice.map(p => `<button class="btn-primary small" data-practice="${p}">${Tasks[p].title}</button>`).join('')}</div>`;
+  $('theoryContent').innerHTML = `<h2>${t.title}</h2>${t.html}` + (t.practice.length
+    ? `<div class="practice-links">Precvičiť: ${t.practice.map(p => `<button class="btn-primary small" data-practice="${p}">${Tasks[p].title}</button>`).join('')}</div>` : '');
   showScreen('theory');
 }
 
@@ -419,7 +456,7 @@ function toggleTheme() {
 }
 
 function renderExamButtons() {
-  $('examButtons').innerHTML = Object.entries(EXAMS).map(([k, e]) =>
+  $('examButtons').innerHTML = Object.entries(EXAMS).filter(([, e]) => inZp(e)).map(([k, e]) =>
     `<button class="exam-btn" onclick="startExam('${k}')"><b>${e.name}</b><span>${e.desc}</span><span class="muted">3 úlohy × 5 b · ${e.time} min</span></button>`).join('');
 }
 
@@ -428,11 +465,11 @@ async function init() {
     Store.load('history', []), Store.load('wrong', []), Store.load('favorites', []),
     Store.load('stats', {}), Store.load('settings', { theme: 'dark' })
   ]);
+  // staršie uložené nastavenia ešte nemali zvolený zápočet
+  if (![0, 1, 2].includes(settings.zp)) settings.zp = 2;
   applyTheme();
-  renderExamButtons();
+  renderZp();
   renderHistory();
-  renderTheory();
-  $('qCount').textContent = QUESTIONS.length;
   showScreen('home');
 }
 

@@ -241,6 +241,70 @@ table.mx { border-collapse: collapse; display: inline-table; margin: 4px 0; font
 .tip ul, .tip ol { margin: 6px 0 0; }
 .practice-links { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
 
+/* ===== PREPÍNAČ ZÁPOČTOV ===== */
+.zp-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.zp-btn { padding: 12px 8px; font-weight: 600; background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+.zp-btn:hover { border-color: var(--primary); }
+.zp-btn.on { background: var(--primary); border-color: var(--primary); color: white; }
+
+/* ===== BLOKY V TEÓRII A RIEŠENIACH ===== */
+:root { --pen: #1f4fa8; --pen-red: #bd2638; --grid: #e8eef8; }
+body.dark { --pen: #8db4ff; --pen-red: #ff8f9b; --grid: #243249; }
+.bl-work {
+  background-color: var(--card);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px; border: 1px solid var(--border); border-radius: 8px; padding: 12px 18px; margin: 12px 0;
+}
+.bl-trap { background: var(--bad-bg); border-radius: 8px; padding: 10px 16px; margin: 14px 0; }
+.bl-trap p { margin: 0; }
+.bl-m, .bl-work table, .bl-hv, .bl-mx, .bl-mxf figcaption { font-family: "Cambria Math", Cambria, Georgia, serif; }
+.bl-m { font-size: 1.05rem; }
+.bl-scroll { overflow-x: auto; max-width: 100%; }
+.bl-t { border-collapse: collapse; background: var(--card); margin: 8px 0; font-size: 0.93rem; }
+.bl-t th, .bl-t td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+.bl-t th { background: var(--card2); }
+.bl-figs { display: flex; flex-wrap: wrap; gap: 16px 26px; align-items: flex-start; margin: 12px 0; }
+.bl-figs figure, .theory figure { margin: 0; min-width: 0; max-width: 100%; }
+.bl-figs figcaption, .theory figcaption { color: var(--muted); font-size: 0.88rem; max-width: 230px; margin-top: 4px; }
+.bl-figs .bl-mxf figcaption { color: var(--text); margin: 0 0 4px; }
+.bl-svg { display: block; max-width: 100%; height: auto; }
+.bl-svg .e { stroke: var(--pen); stroke-width: 1.8; }
+.bl-svg .e.new { stroke: var(--pen-red); stroke-width: 2.6; }
+.bl-svg .n { fill: var(--card); stroke: var(--pen); stroke-width: 1.5; }
+.bl-svg .n.hot { fill: var(--pen); }
+.bl-svg text { fill: var(--text); font: 13px Cambria, Georgia, serif; text-anchor: middle; dominant-baseline: central; }
+.bl-svg text.hot { fill: var(--card); }
+.bl-mx { border-collapse: collapse; background: var(--card); font-variant-numeric: tabular-nums; }
+.bl-mx td { padding: 1px 7px; text-align: center; }
+.bl-mx .l { color: var(--muted); font-size: 0.8rem; }
+.bl-mx .first { border-left: 2px solid var(--text); }
+.bl-mx .last { border-right: 2px solid var(--text); }
+.bl-mx .new { background: var(--bad-bg); color: var(--pen-red); font-weight: 700; }
+.bl-hv { margin: 8px 0; }
+.bl-hv div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 30px; }
+.bl-hv .take { background: var(--pen); color: var(--card); padding: 0 6px; border-radius: 4px; }
+.bl-hv .dec { color: var(--pen-red); font-weight: 700; }
+.bl-hv em { font-style: normal; font-size: 0.88rem; }
+.bl-hv sub, .bl-mxf sup, .theory sup, .sol-body sup { line-height: 0; }
+.bl-res { border-collapse: collapse; margin: 8px 0; background: var(--card); font-family: "Cambria Math", Cambria, Georgia, serif; }
+.bl-res th, .bl-res td { border: 1px solid var(--border); padding: 5px 9px; text-align: center; white-space: nowrap; }
+.bl-res th { background: var(--card2); font-weight: 600; }
+.bl-res .off { border: none; background: transparent; }
+.bl-res .m1 { color: var(--pen); font-weight: 700; }
+.bl-res .m0 { color: var(--pen-red); font-weight: 700; }
+.bl-res .f { background: var(--bad-bg); color: var(--pen-red); }
+.bl-km { border-collapse: separate; border-spacing: 0; margin: 8px 0; font-family: "Cambria Math", Cambria, Georgia, serif; text-align: center; }
+.bl-km .bar { border-bottom: 2px solid var(--pen); color: var(--pen); font-size: 0.85rem; }
+.bl-km .side { border-right: 3px solid var(--pen); color: var(--pen); font-size: 0.85rem; padding-right: 8px; white-space: nowrap; }
+.bl-km .cell { border: 1px solid var(--muted); width: 62px; height: 48px; background: var(--card); position: relative; font-size: 1.15rem; }
+.bl-km .cell small { position: absolute; top: 2px; right: 4px; font-size: 0.65rem; color: var(--muted); }
+.bl-km .one { background: var(--ok-bg); font-weight: 700; }
+.bl-sol { margin: 12px 0; }
+.bl-sol summary { cursor: pointer; font-weight: 600; color: var(--pen); padding: 6px 0; }
+.bl-link { background: none; padding: 0; color: var(--pen); text-decoration: underline; font-size: inherit; border-radius: 2px; }
+.theory-layout > * { min-width: 0; }
+.theory h3 { margin: 24px 0 8px; }
+
 @media (max-width: 760px) {
   .theory-layout { grid-template-columns: 1fr; }
   #theoryNav { position: static; }
