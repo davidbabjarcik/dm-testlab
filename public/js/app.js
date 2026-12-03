@@ -37,7 +37,7 @@ const ZP_DESC = {
   2: 'Od čiastočne usporiadaných množín po kostry grafu.',
   0: 'Celý semester spolu.'
 };
-const inZp = x => !settings.zp || x.zp === settings.zp;
+const inZp = x => !settings.zp || x.zp === settings.zp || (x.zps || []).includes(settings.zp);
 const topicName = tp => tp.id !== 'rel' || !settings.zp ? tp.name : settings.zp === 1 ? 'Binárne relácie' : 'Usporiadania a zväzy';
 
 function setZp(zp) {
@@ -423,7 +423,7 @@ function removeFromList(kind, id) {
 // =======================
 // TEÓRIA
 // =======================
-const THEORY_GROUPS = [{ id: 'prep2', name: 'Príprava na zápočet 2', icon: '📌' }, ...TOPICS];
+const THEORY_GROUPS = [{ id: 'prep2', name: 'Príprava na zápočet 2', icon: '📌' }, { id: 'vzor', name: 'Vzorové písomky', icon: '📄' }, ...TOPICS];
 
 function renderTheory() {
   $('theoryNav').innerHTML = THEORY_GROUPS.map(tp => {

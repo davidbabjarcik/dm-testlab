@@ -44,6 +44,7 @@ ${table(['Príklad', 'Čo sa čaká', 'Odkiaľ to vieme'], [
   [go('p2', '2'), 'Havlova veta aj s nakreslením grafu', 'Rozsah, tip aj vzor Z-05'],
   [go('p3a', '3 A'), 'Vzdialenosti maticovým algoritmom', 'Rozsah, tip, vzor Z-05 aj cvičenie 25. 11.'],
   [go('p3b', '3 B'), 'Počet kostier cez determinant', 'Rozsah a tip'],
+  [go('vzor-opak', 'vzor'), 'Vzorová písomka pre opakujúcich so všetkými typmi úloh', 'Oficiálny vzor'],
   [go('p4', 'ostatné'), 'Stromy, kostry, matica incidencie, komplement grafu, pojmy', 'Rozsah a cvičenia']])}
 <p class="muted">Tip a rozdelenie na skupiny A a B sú možno od iného učiteľa a nemusia platiť. Nauč sa obe verzie tretieho príkladu. Vzor Z-05 bol na 50 minút, 3 × 5 bodov. Na zápočet treba spolu z oboch písomiek aspoň 16 z 30 bodov.</p>
 <h3>Odporúčaný postup</h3>
