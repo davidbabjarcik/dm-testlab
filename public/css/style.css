@@ -300,6 +300,9 @@ body.dark { --pen: #8db4ff; --pen-red: #ff8f9b; --grid: #243249; }
 .bl-km .cell small { position: absolute; top: 2px; right: 4px; font-size: 0.65rem; color: var(--muted); }
 .bl-km .one { background: var(--ok-bg); font-weight: 700; }
 .bl-sol { margin: 12px 0; }
+.dg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.dg-grid figure { margin: 0; text-align: center; }
+.dg-grid svg { width: 120px; height: auto; }
 .bl-sol summary { cursor: pointer; font-weight: 600; color: var(--pen); padding: 6px 0; }
 .bl-link { background: none; padding: 0; color: var(--pen); text-decoration: underline; font-size: inherit; border-radius: 2px; }
 .theory-layout > * { min-width: 0; }
