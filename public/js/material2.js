@@ -16,7 +16,7 @@ THEORY.push(...(() => {
   const withK=(s,k)=>havel(s.map(x=>x??k),true);
   const sA=[6,5,null,4,3,2,2],sB=[5,4,null,3,2,2];
   const lec=dist(6,[[0,3],[1,3],[1,4],[1,5],[2,4],[2,5],[4,5]]);
-  const z05=dist(6,[[0,1],[1,2],[1,4],[2,3],[3,4],[3,5]]);
+  const z20=dist(6,[[0,1],[1,2],[1,4],[2,3],[3,4],[3,5]]);
   const tA=dist(7,[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5],[4,6],[5,6]]);
   const eK=[[0,1],[0,2],[1,2],[1,3],[2,3]],eL=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[2,4],[3,4]],eB=[[0,1],[1,2],[2,3],[3,4],[0,4],[1,4]];
   const k4=lap(4,eK),l5=lap(5,eL),tB=lap(5,eB);
@@ -40,13 +40,13 @@ THEORY.push(...(() => {
       html: `
 <p><b>Rozsah od učiteľky:</b> od čiastočne usporiadaných množín po kostry, 3 príklady.</p>
 ${table(['Príklad', 'Čo sa čaká', 'Odkiaľ to vieme'], [
-  [go('p1', '1'), 'Hasseho diagram, význačné prvky, sup a inf, zväz, komplementy', 'Rozsah, tip aj vzor Z-05'],
-  [go('p2', '2'), 'Havlova veta aj s nakreslením grafu', 'Rozsah, tip aj vzor Z-05'],
-  [go('p3a', '3 A'), 'Vzdialenosti maticovým algoritmom', 'Rozsah, tip, vzor Z-05 aj cvičenie 25. 11.'],
+  [go('p1', '1'), 'Hasseho diagram, význačné prvky, sup a inf, zväz, komplementy', 'Rozsah, tip aj vzor Z-20'],
+  [go('p2', '2'), 'Havlova veta aj s nakreslením grafu', 'Rozsah, tip aj vzor Z-20'],
+  [go('p3a', '3 A'), 'Vzdialenosti maticovým algoritmom', 'Rozsah, tip, vzor Z-20 aj cvičenie 25. 11.'],
   [go('p3b', '3 B'), 'Počet kostier cez determinant', 'Rozsah a tip'],
   [go('vzor-opak', 'vzor'), 'Vzorová písomka pre opakujúcich so všetkými typmi úloh', 'Oficiálny vzor'],
   [go('p4', 'ostatné'), 'Stromy, kostry, matica incidencie, komplement grafu, pojmy', 'Rozsah a cvičenia']])}
-<p class="muted">Tip a rozdelenie na skupiny A a B sú možno od iného učiteľa a nemusia platiť. Nauč sa obe verzie tretieho príkladu. Vzor Z-05 bol na 50 minút, 3 × 5 bodov. Na zápočet treba spolu z oboch písomiek aspoň 16 z 30 bodov.</p>
+<p class="muted">Tip a rozdelenie na skupiny A a B sú možno od iného učiteľa a nemusia platiť. Nauč sa obe verzie tretieho príkladu. Vzor Z-20 bol na 50 minút, 3 × 5 bodov. Na zápočet treba spolu z oboch písomiek aspoň 16 z 30 bodov.</p>
 <h3>Odporúčaný postup</h3>
 <ol><li>Prejdi kapitoly 1, 2, 3 A a 3 B.</li><li>Z každej si v Precvičovaní vyrieš pár príkladov na papier.</li><li>Sprav ${go('testA', 'skúšobný test A')} a ${go('testB', 'skúšobný test B')} na čas.</li><li>Potom skúšaj náhodné testy na úvodnej obrazovke.</li><li>Pred písomkou si prečítaj ${go('opakovanie', 'opakovanie')}.</li></ol>
 <div class="bl-trap"><p>Každé tvrdenie zdôvodni, aj keď odpoveď znie „nie“. Farbenie, eulerovské, hamiltonovské a planárne grafy ani digrafy do tohto rozsahu nepatria.</p></div>`
@@ -95,7 +95,7 @@ ${infoTable(ex1,[['2','3'],['4','6'],['2','4','6'],['8','12']])}
 <li><b>Boolovský zväz</b> je distributívny aj komplementárny. Každý prvok v ňom má práve jeden komplement.</li></ul>
 ${row(hasse(N5,[[90,0],[40,1],[40,2],[140,1.5],[90,3]],'N₅'),hasse(M5,[[90,0],[35,1],[90,1],[145,1],[90,2]],'M₅'))}
 <p>Podzväz musí mať <b>rovnaké spojenia a prieseky</b> ako celý zväz. Nestačí, že sa časť diagramu podobá na N₅ alebo M₅.</p>
-<h3>Riešený príklad: úloha 1 zo Z-05</h3>
+<h3>Riešený príklad: úloha 1 zo Z-20</h3>
 <p>A = {∅, {a}, {c}, {b,d}, {a,c}, {a,b,d}, {a,b,c,d}} s reláciou ⊆. Nakresli diagram, dokáž, že ide o zväz, a urči komplementy.</p>
 <div class="bl-work">${row(hasse(z,[[160,0],[160,1],[60,1],[260,1],[100,2],[220,2],[160,3]]))}
 <p><b>Dôkaz, že je to zväz.</b> Ak je x ⊆ y, potom x ∨ y = y a x ∧ y = x. Pre neporovnateľné dvojice platí:</p>${pairs(z)}
@@ -118,7 +118,7 @@ ${row(hasse(d12,[[100,0],[60,1],[150,1],[40,2],[125,2],[85,3]],'Delitele 12: dis
 <div class="bl-work">${hb.html}<p class="muted">Modré číslo škrtáme, od červených odčítame 1. Každý riadok je už znova zoradený.</p></div>
 <h3>Ako podľa toho nakresliť graf</h3>
 <p>Označ vrcholy písmenami a <b>písmeno nechaj pri svojom čísle aj po preusporiadaní</b>. Keď škrtneš vrchol, spoj ho hranou s vrcholmi, od ktorých odčítavaš 1. Na konci skontroluj stupne.</p>
-<h3>Riešený príklad: úloha 2 zo Z-05</h3>
+<h3>Riešený príklad: úloha 2 zo Z-20</h3>
 <p>Pre ktoré k je postupnosť 2, 6, 6, 5, k, 3, 3 grafová?</p>
 <div class="bl-work"><ol><li>Postupnosť má 7 členov, preto 0 ≤ k ≤ 6.</li><li>Súčet je 25 + k a musí byť párny, preto k ∈ {1, 3, 5}.</li><li>Dva vrcholy stupňa 6 sú spojené so všetkými ostatnými. Každý ďalší vrchol má preto stupeň aspoň 2, takže <b>k = 1 nevyhovuje</b>.</li></ol>
 <p><b>k = 5:</b></p>${hz5.html}<p><b>k = 3:</b></p>${hz.html}<p><b>Vyhovuje iba k = 3.</b> Graf nakreslíme po krokoch, nové hrany sú červené:</p>${row(...hz.steps)}
@@ -151,10 +151,10 @@ ${table(['Hľadáš','Kde to nájdeš'],[
 <p class="bl-m">do B<sup>(2)</sup>: 100100 a 110100 → <b>110100</b><br>do B<sup>(3)</sup>: 110100 a 110111 → <b>110111</b></p>
 ${lec.mats}<p class="muted">Červené jednotky v danej matici pribudli.</p>
 ${lec.res}</div>
-<h3>Úloha 3 zo Z-05</h3>
+<h3>Úloha 3 zo Z-20</h3>
 <p>Bez kreslenia nájdi dvojice so vzdialenosťou presne 3 a väčšou ako 3, polomer a stred grafu.</p>
-${mx(z05.B,'B',z05.lab)}
-${sol(z05.mats+z05.res)}
+${mx(z20.B,'B',z20.lab)}
+${sol(z20.mats+z20.res)}
 <h3>Prepis podmienok na matice (z cvičenia)</h3>
 ${table(['Podmienka', 'Čo hľadáš v maticiach'], [
   ['d(vᵢ, vⱼ) ≤ k', '1 v B<sup>(k)</sup>'],

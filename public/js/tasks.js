@@ -558,8 +558,8 @@ function genPoset() {
 }
 
 reg('lattice', 'rel', 'Hasseho diagram, zväz, komplementy',
-  'Čiastočne usporiadaná množina (A, ⊆) alebo (A, |).', () => {
-    const { po, desc } = genPoset();
+  'Čiastočne usporiadaná množina (A, ⊆) alebo (A, |).', (opt) => {
+    const { po, desc } = opt || genPoset();
     const L = po.labels;
     const key = ([i, j]) => `${i}-${j}`;
     const coverKeys = po.covers.map(key);
@@ -596,7 +596,7 @@ reg('lattice', 'rel', 'Hasseho diagram, zväz, komplementy',
           if (!U.setEq(sel, compl[i])) wrongRows++;
         });
         return result([
-          P('a) hrany Hasseho diagramu', sd === 0 ? 2 : sd === 1 ? 1 : 0, 2, `${h.length} hrán, ${sd} chýb`, `${coverKeys.length} hrán`),
+          P('a) hrany Hasseho diagramu', sd === 0 ? 2 : sd === 1 && h.length ? 1 : 0, 2, `${h.length} hrán, ${sd} chýb`, `${coverKeys.length} hrán`),
           P('b) je zväz', z === (po.isLattice ? 'y' : 'n') ? 1 : 0, 1, yn(z), YN(po.isLattice)),
           P('c) komplementy', wrongRows === 0 ? 1 : 0, 1, wrongRows ? `${wrongRows} riadkov zle` : 'všetko správne',
             U.range(po.n).map(i => `${L[i]}: ${compl[i].length ? compl[i].map(j => L[j]).join(', ') : '—'}`).join('; ')),
@@ -619,9 +619,15 @@ reg('lattice', 'rel', 'Hasseho diagram, zväz, komplementy',
 // 9. HAVLOVA VETA
 // =======================
 reg('havel', 'graph', 'Grafová postupnosť s parametrom k',
-  'Havlova veta, parita, zostrojenie grafu.', () => {
+  'Havlova veta, parita, zostrojenie grafu.', (opt) => {
     let n, seq, pos, valid;
-    for (let t = 0; t < 3000; t++) {
+    if (opt) {
+      n = opt.seq.length;
+      pos = opt.seq.indexOf(null);
+      seq = opt.seq.map(x => x ?? 0);
+      valid = U.range(n).filter(k => { const s = [...seq]; s[pos] = k; return Graph.havel(s).ok; });
+    }
+    for (let t = 0; !opt && t < 3000; t++) {
       n = U.rnd(6, 8);
       let edges = [];
       const full = U.chance(0.5) ? U.rnd(1, 2) : 0; // vrcholy stupňa n-1 ako v teste
@@ -655,7 +661,7 @@ reg('havel', 'graph', 'Grafová postupnosť s parametrom k',
         const sd = U.symDiff(ks, valid);
         const e = read.num(root, 'e'), m = (restSum + kMin) / 2;
         return result([
-          P('a) hodnoty k', Math.max(0, 3 - sd), 3, U.list(ks), U.list(valid)),
+          P('a) hodnoty k', ks.length === 0 ? 0 : Math.max(0, 3 - 2 * sd), 3, U.list(ks), U.list(valid)),
           P('b) počet hrán', e === m ? 2 : 0, 2, e, `${m} (súčet stupňov / 2)`)
         ]);
       },
@@ -676,9 +682,17 @@ reg('havel', 'graph', 'Grafová postupnosť s parametrom k',
 // 10. VZDIALENOSTI Z MATICE SUSEDNOSTI
 // =======================
 reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
-  'Matice B⁽ᵏ⁾ s boolovským násobením.', () => {
+  'Matice B⁽ᵏ⁾ s boolovským násobením.', (opt) => {
     let n, edges, D, diam;
-    for (let t = 0; t < 2000; t++) {
+    const K = opt?.k || 3, withDiam = !!opt?.diameter;
+    if (opt) {
+      n = opt.B.length;
+      edges = [];
+      opt.B.forEach((r, i) => r.forEach((v, j) => { if (v && i < j) edges.push([i, j]); }));
+      D = Graph.dist(n, edges);
+      diam = Math.max(...D.flat());
+    }
+    for (let t = 0; !opt && t < 2000; t++) {
       n = U.rnd(6, 7);
       edges = Graph.randomConnected(n, U.rnd(0, 2));
       D = Graph.dist(n, edges);
@@ -692,19 +706,20 @@ reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push([i, j]);
     const pk = ([i, j]) => `${i}-${j}`;
     const pl = ([i, j]) => `{${lab[i]}, ${lab[j]}}`;
-    const d3 = pairs.filter(([i, j]) => D[i][j] === 3).map(pk);
-    const dgt = pairs.filter(([i, j]) => D[i][j] > 3).map(pk);
+    const d3 = pairs.filter(([i, j]) => D[i][j] === K).map(pk);
+    const dgt = pairs.filter(([i, j]) => D[i][j] > K).map(pk);
     const ecc = D.map(r => Math.max(...r));
     const rad = Math.min(...ecc);
     const center = U.range(n).filter(i => ecc[i] === rad);
     const pows = Graph.boolPowers(B);
     return {
       title: 'Vzdialenosti v grafe',
-      statement: `Graf G je zadaný maticou susednosti B. Bez kreslenia grafu určte: (a) dvojice vrcholov, ktoré majú vzdialenosť rovnú 3; (b) dvojice vrcholov, ktoré majú vzdialenosť väčšiu ako 3; (c) polomer a stred grafu G.` +
+      statement: `Graf G je zadaný maticou susednosti B. Bez kreslenia grafu určte: (a) dvojice vrcholov, ktoré majú vzdialenosť rovnú ${K}; (b) dvojice vrcholov, ktoré majú vzdialenosť väčšiu ako ${K}; (c) polomer${withDiam ? ', priemer' : ''} a stred grafu G.` +
         `<div class="center">B = ${U.matrix(B, lab, lab)}</div>`,
-      form: F.part('a) Vzdialenosť presne 3', 2, F.chips('a', pairs.map(p => ({ v: pk(p), l: pl(p) })))) +
-        F.part('b) Vzdialenosť väčšia ako 3', 1, F.chips('b', pairs.map(p => ({ v: pk(p), l: pl(p) })))) +
-        F.part('c) Polomer r(G)', 1, F.num('r')) +
+      form: F.part(`a) Vzdialenosť presne ${K}`, 2, F.chips('a', pairs.map(p => ({ v: pk(p), l: pl(p) })))) +
+        F.part(`b) Vzdialenosť väčšia ako ${K}`, 1, F.chips('b', pairs.map(p => ({ v: pk(p), l: pl(p) })))) +
+        (withDiam ? F.part('c) Polomer r(G) a priemer P(G)', 1, `<div class="assign"><label>r(G) = ${F.num('r')}</label><label>P(G) = ${F.num('p')}</label></div>`, 'Bod je za obe hodnoty správne.')
+          : F.part('c) Polomer r(G)', 1, F.num('r'))) +
         F.part('d) Stred grafu', 1, F.chips('s', lab.map((l, i) => ({ v: i, l })))),
       check(root) {
         const a = read.chips(root, 'a'), b = read.chips(root, 'b'), r = read.num(root, 'r');
@@ -713,16 +728,17 @@ reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
         const sa = U.symDiff(a, d3);
         const nm = keys => U.list(keys.map(k => pl(k.split('-').map(Number))));
         return result([
-          P('a) vzdialenosť 3', sa === 0 ? 2 : sa === 1 ? 1 : 0, 2, nm(a), nm(d3)),
-          P('b) vzdialenosť > 3', U.setEq(b, dgt) ? 1 : 0, 1, nm(b), nm(dgt)),
-          P('c) polomer', r === rad ? 1 : 0, 1, r, rad),
+          P(`a) vzdialenosť ${K}`, sa === 0 ? 2 : sa === 1 && a.length ? 1 : 0, 2, nm(a), nm(d3)),
+          P(`b) vzdialenosť > ${K}`, U.setEq(b, dgt) ? 1 : 0, 1, nm(b), nm(dgt)),
+          withDiam ? P('c) polomer a priemer', r === rad && read.num(root, 'p') === diam ? 1 : 0, 1, `r = ${r ?? '–'}, P = ${read.num(root, 'p') ?? '–'}`, `r = ${rad}, P = ${diam}`)
+            : P('c) polomer', r === rad ? 1 : 0, 1, r, rad),
           P('d) stred', U.setEq(s, center) ? 1 : 0, 1, U.list(s.map(i => lab[i])), U.list(center.map(i => lab[i])))
         ]);
       },
       solution: `<p>B⁽¹⁾ = B + jednotky na diagonále, B⁽ᵏ⁾ = B⁽ᵏ⁻¹⁾ · B⁽¹⁾ (boolovsky: 1 + 1 = 1). Platí b⁽ᵏ⁾ᵢⱼ = 1 ⇔ d(vᵢ, vⱼ) ≤ k. Zvýraznené sú jednotky, ktoré pribudli v danom kroku.</p><div class="mx-row">` +
         pows.map((M, k) => `<div><div class="mx-title">B<sup>(${k + 1})</sup></div>${U.matrix(M, lab, lab, (i, j) => (k > 0 && M[i][j] && !pows[k - 1][i][j]) ? 'new' : '')}</div>`).join('') +
-        `</div><ul><li>Vzdialenosť 3 (nula v B⁽²⁾, jednotka v B⁽³⁾): ${U.list(d3.map(k => pl(k.split('-').map(Number))))}</li>` +
-        `<li>Vzdialenosť &gt; 3 (nula aj v B⁽³⁾): ${U.list(dgt.map(k => pl(k.split('-').map(Number)) + ` (d = ${D[k.split('-')[0]][k.split('-')[1]]})`))}</li></ul>` +
+        `</div><ul><li>Vzdialenosť ${K} (nula v B<sup>(${K - 1})</sup>, jednotka v B<sup>(${K})</sup>): ${U.list(d3.map(k => pl(k.split('-').map(Number))))}</li>` +
+        `<li>Vzdialenosť &gt; ${K} (nula aj v B<sup>(${K})</sup>): ${U.list(dgt.map(k => pl(k.split('-').map(Number)) + ` (d = ${D[k.split('-')[0]][k.split('-')[1]]})`))}</li></ul>` +
         `<table class="res"><tr><th>vrchol</th>${lab.map(l => `<th>${l}</th>`).join('')}</tr><tr><td>excentricita e(v)</td>${ecc.map((e, i) => `<td class="${center.includes(i) ? 'hl' : ''}">${e}</td>`).join('')}</tr></table>` +
         `<p>Polomer r(G) = min e(v) = <b>${rad}</b>, priemer P(G) = max e(v) = ${diam}, stred = <b>{${center.map(i => lab[i]).join(', ')}}</b>. Kontrola: r ≤ P ≤ 2r.</p>` +
         `<p>Pre kontrolu – graf:</p>${Draw.graph(n, edges, lab, { nodeCls: i => center.includes(i) ? 'hlnode' : '' })}`
@@ -733,22 +749,35 @@ reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
 // 11. POČET KOSTIER
 // =======================
 reg('spanning', 'graph', 'Počet kostier grafu',
-  'Matica D − B a determinant.', () => {
-    const n = U.rnd(4, 5);
+  'Matica D − B a determinant.', (opt) => {
+    let n = U.rnd(4, 5);
     let edges;
-    for (let t = 0; t < 500; t++) {
+    if (opt) {
+      n = opt.A.length;
+      edges = opt.A[0].map((_, j) => U.range(n).filter(i => opt.A[i][j]));
+    }
+    for (let t = 0; !opt && t < 500; t++) {
       edges = Graph.randomConnected(n, U.rnd(1, n === 4 ? 2 : 4));
       if (edges.length < n * (n - 1) / 2 || U.chance(0.15)) break;
     }
-    const lab = 'abcde'.slice(0, n).split('');
+    const lab = opt ? U.range(n).map(i => `v${i + 1}`) : 'abcde'.slice(0, n).split('');
     const B = Graph.adj(n, edges);
     const deg = Graph.degrees(n, edges);
+    // prvé tri kostry v poradí výberu hrán
+    const trees = [];
+    (function pick(start, S) {
+      if (trees.length >= 3) return;
+      if (S.length === n - 1) { if (!Graph.dist(n, S)[0].includes(Infinity)) trees.push([...S]); return; }
+      for (let i = start; i < edges.length && trees.length < 3; i++) { S.push(edges[i]); pick(i + 1, S); S.pop(); }
+    })(0, []);
     const L = B.map((r, i) => r.map((x, j) => i === j ? deg[i] : -x));
     const minor = L.slice(1).map(r => r.slice(1));
     const cnt = Graph.det(minor);
     return {
       title: 'Počet kostier',
-      statement: `Graf G = (V, H) má vrcholy V = {${lab.join(', ')}} a hrany H = {${edges.map(([a, b]) => `{${lab[a]}, ${lab[b]}}`).join(', ')}}. Vypočítajte počet rôznych kostier grafu G.`,
+      statement: opt
+        ? `Graf G je zadaný maticou incidencie A. (a) Znázornite graf G. (b) Vypočítajte počet kostier grafu G. (c) Načrtnite tri kostry grafu G.<div class="center">A = ${U.matrix(opt.A, lab, edges.map((_, j) => `h${j + 1}`))}</div>`
+        : `Graf G = (V, H) má vrcholy V = {${lab.join(', ')}} a hrany H = {${edges.map(([a, b]) => `{${lab[a]}, ${lab[b]}}`).join(', ')}}. Vypočítajte počet rôznych kostier grafu G.`,
       form: F.part('a) Počet hrán, ktoré bude mať každá kostra', 1, F.num('h')) +
         F.part('b) Počet rôznych kostier', 4, F.num('k')),
       check(root) {
@@ -758,14 +787,16 @@ reg('spanning', 'graph', 'Počet kostier grafu',
           P('b) počet kostier', k === cnt ? 4 : 0, 4, k, cnt)
         ]);
       },
-      solution: `${Draw.graph(n, edges, lab, { size: 220 })}<p>Kostra je strom, ktorý obsahuje všetky vrcholy, teda má |V| − 1 = <b>${n - 1}</b> hrán.</p>` +
+      solution: (opt ? `<p>Každý stĺpec matice A je hrana: ${edges.map(([x, y], j) => `h${j + 1} = ${lab[x]}${lab[y]}`).join(', ')}.</p>` : '') +
+        `${Draw.graph(n, edges, lab, { size: 220 })}<p>Kostra je strom, ktorý obsahuje všetky vrcholy, teda má |V| − 1 = <b>${n - 1}</b> hrán.</p>` +
         `<p>Matica susednosti B, diagonálna matica stupňov D a matica D − B:</p><div class="mx-row">` +
         `<div><div class="mx-title">B</div>${U.matrix(B, lab, lab)}</div><div><div class="mx-title">D</div>${U.matrix(deg.map((d, i) => deg.map((_, j) => i === j ? d : 0)), lab, lab)}</div>` +
         `<div><div class="mx-title">D − B</div>${U.matrix(L, lab, lab)}</div></div>` +
         `<p>Vynecháme 1. riadok a 1. stĺpec (vrchol ${lab[0]}) a vypočítame determinant:</p>` +
         `<div class="center">det ${U.matrix(minor)} = <b>${cnt}</b></div>` +
         `<p>Graf má <b>${cnt}</b> rôznych kostier.</p>` +
-        (edges.length === n * (n - 1) / 2 ? `<p class="muted">Je to K${n}, podľa Cayleyho vzorca n^(n−2) = ${n ** (n - 2)}.</p>` : '')
+        (edges.length === n * (n - 1) / 2 ? `<p class="muted">Je to K${n}, podľa Cayleyho vzorca n^(n−2) = ${n ** (n - 2)}.</p>` : '') +
+        `<p>Tri kostry (každá má ${n - 1} hrany):</p>` + Blocks.row(...trees.map((T, i) => Blocks.graph(n, T, lab, { w: 170, cap: `${i + 1}. kostra` })))
     };
   });
 
@@ -936,7 +967,7 @@ reg('connected', 'graph', 'Súvislosť a vzdialenosti bez kreslenia',
           P('a) hrany', U.setEq(e, eKeys) ? 1 : 0, 1, U.list(e.map(name)), U.list(eKeys.map(name))),
           P('b) súvislosť', s === (connected ? 'y' : 'n') ? 1 : 0, 1, yn(s), YN(connected)),
           P('c) počet komponentov', c === comps.length ? 1 : 0, 1, c, comps.length),
-          P('d) dvojice', diff === 0 ? 2 : diff === 1 ? 1 : 0, 2, U.list(p.map(name)), U.list(right.map(name)))
+          P('d) dvojice', diff === 0 ? 2 : diff === 1 && p.length ? 1 : 0, 2, U.list(p.map(name)), U.list(right.map(name)))
         ]);
       },
       solution: `<p><b>a)</b> ${incidence ? 'Každý stĺpec matice A má dve jednotky, ktoré ukazujú koncové vrcholy hrany: ' + edges.map(([a, b], i) => `${hl[i]} = ${name(key([a, b].sort((x, y) => x - y)))}`).join(', ') + '.' : 'Jednotky nad hlavnou diagonálou sú hrany: ' + eKeys.map(name).join(', ') + '.'}</p>` +
@@ -978,10 +1009,72 @@ reg('complement', 'graph', 'Graf a jeho komplement',
   });
 
 // =======================
+// 16. SUP A INF VIACERÝCH MNOŽÍN (ako úloha 1 v zápočte 2)
+// =======================
+reg('supinf', 'rel', 'Supremá a infimá viacerých množín',
+  'Hasseho diagram, šesť sup a inf, je to zväz?', (opt) => {
+    let A, PO, Q;
+    const gen = () => {
+      const n = U.pick([36, 72, 100, 196, 200, 225, 300, 441]);
+      const all = U.range(n).map(i => i + 1).filter(d => n % d === 0);
+      const inner = all.filter(d => d !== 1 && d !== n);
+      for (let t = 0; t < 200; t++) {
+        const keep = U.sample(inner, Math.min(inner.length, U.rnd(5, 7))).sort((a, b) => a - b);
+        A = [1, ...keep, n];
+        PO = Blocks.div(A);
+        if (PO.covers.length < PO.n) continue;
+        const sets = U.range(40).map(() => U.sample(A.slice(1, -1), U.rnd(2, 3)).sort((a, b) => a - b));
+        const uniq = [...new Map(sets.map(x => [x.join(), x])).values()];
+        if (uniq.length < 6) continue;
+        Q = [...uniq.slice(0, 3).map(M => ['sup', M]), ...uniq.slice(3, 6).map(M => ['inf', M])];
+        const res = Q.map(([k, M]) => { const r = Blocks.bounds(PO, M.map(x => A.indexOf(x))); return k === 'sup' ? r.sup : r.inf; });
+        if (res.some(v => v < 0) || U.chance(0.2)) return;
+      }
+    };
+    if (opt) { A = opt.A; PO = Blocks.div(A); Q = opt.q; } else gen();
+    const L = PO.labels, ix = x => L.indexOf(String(x));
+    const ans = Q.map(([k, M]) => { const r = Blocks.bounds(PO, M.map(ix)); return { k, M, r, v: k === 'sup' ? r.sup : r.inf }; });
+    const name = v => v < 0 ? 'neexistuje' : L[v];
+    const key = ([i, j]) => `${i}-${j}`, coverKeys = PO.covers.map(key);
+    const bad = [];
+    for (let i = 0; i < PO.n && bad.length < 2; i++) for (let j = i + 1; j < PO.n && bad.length < 2; j++) {
+      if (PO.sup(i, j) < 0) bad.push(`${L[i]} a ${L[j]} nemajú spojenie`);
+      else if (PO.inf(i, j) < 0) bad.push(`${L[i]} a ${L[j]} nemajú priesek`);
+    }
+    const qName = ({ k, M }) => `${k}{${M.join(', ')}}`;
+    const opts = [...L.map((l, i) => ({ v: i, l })), { v: -1, l: 'neexistuje' }];
+    return {
+      title: 'Supremá a infimá',
+      statement: `Nech ${fm('A = {' + L.join(', ') + '}')} je ČUM s reláciou deliteľnosti |. (a) Znázornite Hasseho diagram (A, |). (b) Určte ${ans.map(qName).join(', ')}. (c) Rozhodnite, či (A, |) je zväz. Svoje tvrdenie odôvodnite.`,
+      form: F.part('a) Hasseho diagram', 1, F.chips('h', PO.comparable.map(p => ({ v: key(p), l: `${L[p[0]]} – ${L[p[1]]}` }))),
+        'Vyber dvojice (dolný – horný), ktoré budú v diagrame spojené hranou.') +
+        F.part('b) Supremá a infimá', 3, ans.map((a, i) => `<div class="crow"><span class="clabel">${qName(a)}:</span>${F.radio('q' + i, opts)}</div>`).join(''), 'Každé správne je za 0,5 boda.') +
+        F.part('c) Je (A, |) zväz?', 1, F.yesNo('z')),
+      check(root) {
+        const h = read.chips(root, 'h');
+        markChips(root, 'h', coverKeys);
+        const okQ = ans.map((a, i) => { const v = read.one(root, 'q' + i); markChips(root, 'q' + i, [a.v]); return v !== null && Number(v) === a.v; });
+        const z = read.one(root, 'z');
+        markChips(root, 'z', [PO.isLattice ? 'y' : 'n']);
+        return result([
+          P('a) Hasseho diagram', U.setEq(h, coverKeys) ? 1 : 0, 1, `${h.length} hrán`, `${coverKeys.length} hrán`),
+          P('b) sup a inf', okQ.filter(Boolean).length * 0.5, 3, `${okQ.filter(Boolean).length} zo 6 správne`, ans.map(a => `${qName(a)} = ${name(a.v)}`).join('; ')),
+          P('c) zväz', z === (PO.isLattice ? 'y' : 'n') ? 1 : 0, 1, yn(z), YN(PO.isLattice))
+        ]);
+      },
+      solution: `<p><b>(a)</b></p>${Draw.hasse(L, PO.level, PO.covers)}` +
+        `<p><b>(b)</b> Horné ohraničenia sú spoločné násobky a dolné ohraničenia spoločné delitele, ale iba tie, ktoré ležia v A:</p>` +
+        Blocks.table(['', 'ohraničenia v A', 'výsledok'], ans.map(a => [qName(a), `${a.k === 'sup' ? 'h' : 'd'}(M) = {${(a.k === 'sup' ? a.r.h : a.r.d).map(i => L[i]).join(', ')}}`, a.v < 0 ? '<b class="badtxt">neexistuje</b>' : `<b>${L[a.v]}</b>`])) +
+        `<p>Ak má množina ohraničení dva neporovnateľné najmenšie (pri sup) alebo najväčšie (pri inf) prvky, výsledok neexistuje.</p>` +
+        `<p><b>(c)</b> ${PO.isLattice ? 'Každá dvojica má spojenie aj priesek, preto (A, |) <b>je zväz</b>.' : `${bad.join(', ')}, preto (A, |) <b>nie je zväz</b>.`}</p>`
+    };
+  });
+
+// =======================
 // ROZDELENIE NA ZÁPOČTY
 // zápočet 2 = od čiastočne usporiadaných množín po kostry, zvyšok je zápočet 1
 // =======================
-const ZP2_TASKS = new Set(['bounds', 'lattice', 'havel', 'matrix-dist', 'connected', 'spanning', 'tree-center', 'complement']);
+const ZP2_TASKS = new Set(['supinf', 'bounds', 'lattice', 'havel', 'matrix-dist', 'connected', 'spanning', 'tree-center', 'complement']);
 Object.values(Tasks).forEach(t => { t.zp = ZP2_TASKS.has(t.id) ? 2 : 1; });
 
 // =======================
@@ -1000,21 +1093,21 @@ const EXAMS = {
     name: 'Zápočet 2 – skupina A',
     desc: 'Usporiadanie, Havlova veta a maticový algoritmus.',
     time: 50,
-    slots: [['bounds', 'lattice'], ['havel'], ['matrix-dist']]
+    slots: [['supinf', 'bounds', 'lattice'], ['havel'], ['matrix-dist']]
   },
   z2b: {
     zp: 2,
     name: 'Zápočet 2 – skupina B',
     desc: 'Usporiadanie, Havlova veta a počet kostier cez determinant.',
     time: 50,
-    slots: [['bounds', 'lattice'], ['havel'], ['spanning']]
+    slots: [['supinf', 'bounds', 'lattice'], ['havel'], ['spanning']]
   },
   z2all: {
     zp: 2,
     name: 'Zápočet 2 – celý rozsah',
     desc: 'Tretí príklad je náhodný z grafov a stromov.',
     time: 50,
-    slots: [['bounds', 'lattice'], ['havel'], ['matrix-dist', 'connected', 'spanning', 'tree-center', 'complement']]
+    slots: [['supinf', 'bounds', 'lattice'], ['havel'], ['matrix-dist', 'connected', 'spanning', 'tree-center', 'complement']]
   },
   mix: {
     zp: 0,

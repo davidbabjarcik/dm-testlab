@@ -106,6 +106,17 @@ const GUIDES = {
     traps: ['h(M) a d(M) hľadaj v celej A, nie iba v M.', 'Prvok M môže byť zároveň ohraničením (napr. najväčší prvok M patrí do h(M)).', '„Najmenší“ znamená podľa relácie, nie podľa veľkosti čísla.'],
     check: 'Ak sup M patrí do M, je to zároveň najväčší prvok M.'
   },
+  'supinf': {
+    steps: [
+      'Nakresli Hasseho diagram: menšie čísla dole, hranu iba pri pokrytí (napr. 3 – 9, nie 3 – 45, ak je medzi nimi 9 alebo 15).',
+      '<b>sup M:</b> vypíš h(M) = prvky A, ktoré sú násobkom všetkých prvkov M. sup je najmenší z nich podľa deliteľnosti.',
+      '<b>inf M:</b> vypíš d(M) = prvky A, ktoré delia všetky prvky M. inf je najväčší z nich podľa deliteľnosti.',
+      'Ak má h(M) dva neporovnateľné najmenšie prvky (napr. 20 a 50), sup <b>neexistuje</b>. Rovnako pri inf.',
+      '<b>Zväz:</b> ak niektorá dvojica nemá sup alebo inf, nie je to zväz. Stačí jedna taká dvojica.'
+    ],
+    traps: ['NSN alebo NSD, ktoré v A nie je, výsledkom byť nemôže (napr. sup{2, 5} ≠ 10, ak 10 ∉ A).', 'Ak M obsahuje prvok, ktorý je násobkom všetkých ostatných, je to zároveň sup M.'],
+    check: 'Výsledok sup musí deliť každý prvok h(M) a výsledok inf musí byť deliteľný každým prvkom d(M).'
+  },
   'havel': {
     steps: [
       'Rozsah: v grafe s n vrcholmi je 0 ≤ k ≤ n − 1.',

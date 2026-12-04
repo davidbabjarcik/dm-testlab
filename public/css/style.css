@@ -300,6 +300,8 @@ body.dark { --pen: #8db4ff; --pen-red: #ff8f9b; --grid: #243249; }
 .bl-km .cell small { position: absolute; top: 2px; right: 4px; font-size: 0.65rem; color: var(--muted); }
 .bl-km .one { background: var(--ok-bg); font-weight: 700; }
 .bl-sol { margin: 12px 0; }
+.exam-real { grid-column: 1 / -1; margin-top: 6px; }
+.exam-real h4 { margin: 8px 0 2px; }
 .zpb { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; vertical-align: middle; white-space: nowrap; letter-spacing: 0.02em; }
 .zpb.z1 { background: rgba(22, 163, 74, 0.18); color: var(--secondary); }
 .zpb.z2 { background: rgba(37, 99, 235, 0.18); color: var(--primary); }

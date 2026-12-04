@@ -14,7 +14,8 @@ a ukáže celý postup riešenia.
   - *Zápočet 1* – logika, rezolučná metóda, boolovské funkcie, binárne relácie
   - *Zápočet 2* – od čiastočne usporiadaných množín po kostry grafu
 - 📝 **Zápočtový test** – 3 úlohy × 5 bodov, 50 minút (Zápočet 1; Zápočet 2 – skupina A, skupina B a celý rozsah; Mix)
-- 🎯 **Precvičovanie** – 17 typov príkladov, ku každému návod (postup, typické chyby, kontrola), kontrola po častiach a riešenie krok po kroku:
+- 🎓 **Skutočný zápočet 2 (4. 12. 2026)** – presné zadania skupín Z-20, Z-21, Z-22 a Z-23 ako test s hodnotením aj ako kapitoly s riešením
+- 🎯 **Precvičovanie** – 18 typov príkladov, ku každému návod (postup, typické chyby, kontrola), kontrola po častiach a riešenie krok po kroku:
   - tautológia / kontradikcia / splniteľná formula (pravdivostná tabuľka)
   - splniteľnosť a vyplývanie S ⊨ φ
   - prepis do klauzúl (KT)
@@ -23,6 +24,7 @@ a ukáže celý postup riešenia.
   - boolovská funkcia – NDT, NKT, MDT, MKT, Karnaughova mapa
   - vlastnosti binárnej relácie (R, S, AS, T, ekvivalencia, čiastočné usporiadanie)
   - význačné prvky, h(M), sup M, d(M), inf M
+  - supremá a infimá viacerých množín a rozhodnutie, či ide o zväz
   - Hasseho diagram, zväz, komplementy, distributívnosť
   - grafová postupnosť s parametrom k (Havlova veta aj s nakreslením grafu)
   - vzdialenosti, polomer a stred z matice susednosti (matice B⁽ᵏ⁾)

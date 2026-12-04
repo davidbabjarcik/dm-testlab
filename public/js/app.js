@@ -31,7 +31,7 @@ let timerInterval = null;
 const $ = id => document.getElementById(id);
 
 // Verzia aplikácie (musí sa zhodovať s package.json)
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 
 // Značka, ku ktorému zápočtu patrí kapitola alebo typ príkladu
 function zpBadge(x) {
@@ -234,8 +234,9 @@ let exam = null;
 
 function startExam(key) {
   const cfg = EXAMS[key];
-  const ids = cfg.slots.map(slot => U.pick(slot));
-  const tasks = ids.map(id => Tasks[id].gen());
+  // skutočná písomka má pevné zadania, ostatné testy náhodné
+  const ids = cfg.fixed ? cfg.fixed.map(t => t.id) : cfg.slots.map(slot => U.pick(slot));
+  const tasks = cfg.fixed ? cfg.fixed.map(t => Tasks[t.id].gen(t.opt)) : ids.map(id => Tasks[id].gen());
   exam = { key, cfg, tasks, ids, start: new Date().toLocaleString('sk-SK'), done: false };
   $('examTitle').textContent = cfg.name;
   $('examSummary').innerHTML = '';
@@ -475,8 +476,11 @@ function toggleTheme() {
 }
 
 function renderExamButtons() {
-  $('examButtons').innerHTML = Object.entries(EXAMS).filter(([, e]) => inZp(e)).map(([k, e]) =>
-    `<button class="exam-btn" onclick="startExam('${k}')"><b>${e.name}</b><span>${e.desc}</span><span class="muted">3 úlohy × 5 b · ${e.time} min</span></button>`).join('');
+  const btn = ([k, e]) => `<button class="exam-btn" onclick="startExam('${k}')"><b>${e.name}</b><span>${e.desc}</span><span class="muted">3 úlohy × 5 b · ${e.time} min</span></button>`;
+  const list = Object.entries(EXAMS).filter(([, e]) => inZp(e));
+  const real = list.filter(([, e]) => e.real), rand = list.filter(([, e]) => !e.real);
+  $('examButtons').innerHTML = rand.map(btn).join('') +
+    (real.length ? `<div class="exam-real"><h4>Skutočný zápočet 2 (4. 12. 2026)</h4><p class="muted">Presné zadania všetkých štyroch skupín. Návody a riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${real.map(btn).join('')}</div></div>` : '');
 }
 
 async function init() {
