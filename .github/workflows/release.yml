@@ -1,0 +1,65 @@
+name: Zostavenie pre Windows a Mac
+
+# Pri pushnutí tagu v* zostaví .exe aj .dmg a pridá ich k vydaniu.
+# Ručne (Actions → Run workflow) sa dá zostaviť aj pre už existujúce vydanie.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag vydania, napr. v1.4.0'
+        required: true
+      platforms:
+        description: 'Čo zostaviť'
+        type: choice
+        options: [mac, windows, all]
+        default: all
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: mac
+            args: --mac dmg --arm64 --x64
+            files: dist/*.dmg
+          - os: windows-latest
+            platform: windows
+            args: --win nsis --x64
+            files: dist/*.exe
+    runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Preskočiť nevybranú platformu
+        id: skip
+        shell: bash
+        run: |
+          want="${{ github.event.inputs.platforms || 'all' }}"
+          if [ "$want" = "all" ] || [ "$want" = "${{ matrix.platform }}" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.skip.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.skip.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.skip.outputs.run == 'true'
+        run: npm ci
+      - name: Zostaviť
+        if: steps.skip.outputs.run == 'true'
+        run: npx electron-builder ${{ matrix.args }} --publish never
+      - name: Pridať k vydaniu
+        if: steps.skip.outputs.run == 'true'
+        shell: bash
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "DM TestLab ${TAG#v}" --notes "" || true
+          gh release upload "$TAG" ${{ matrix.files }} --clobber

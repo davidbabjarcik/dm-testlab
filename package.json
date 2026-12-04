@@ -25,7 +25,24 @@
       "public/**/*"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "artifactName": "DM-TestLab-Setup-${version}.${ext}"
+    },
+    "afterPack": "build/afterPack.js",
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "identity": null,
+      "hardenedRuntime": false,
+      "artifactName": "DM-TestLab-${version}-${arch}.${ext}"
     }
   }
 }
