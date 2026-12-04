@@ -14,7 +14,7 @@ a ukáže celý postup riešenia.
   - *Zápočet 1* – logika, rezolučná metóda, boolovské funkcie, binárne relácie
   - *Zápočet 2* – od čiastočne usporiadaných množín po kostry grafu
 - 📝 **Zápočtový test** – 3 úlohy × 5 bodov, 50 minút (Zápočet 1; Zápočet 2 – skupina A, skupina B a celý rozsah; Mix)
-- 🎯 **Precvičovanie** – 15 typov príkladov, ku každému kontrola po častiach a riešenie krok po kroku:
+- 🎯 **Precvičovanie** – 17 typov príkladov, ku každému návod (postup, typické chyby, kontrola), kontrola po častiach a riešenie krok po kroku:
   - tautológia / kontradikcia / splniteľná formula (pravdivostná tabuľka)
   - splniteľnosť a vyplývanie S ⊨ φ
   - prepis do klauzúl (KT)
@@ -30,8 +30,9 @@ a ukáže celý postup riešenia.
   - počet kostier (det(D − B))
   - stred, polomer a priemer stromu
   - počet vrcholov z grafu a jeho komplementu
+  - navyše (mimo zápočtov): Eulerova veta o planárnych grafoch, stupne vrcholov v digrafe
 - 🧠 **ABC kvíz z teórie** – 84 otázok s vysvetlením, zlé a obľúbené otázky
-- 📘 **Teória** – vysvetlenie tém, príklady z prednášok a cvičení, dva skúšobné testy na zápočet 2
+- 📘 **Teória** – vysvetlenie tém, príklady z prednášok a cvičení, vzorová písomka pre opakujúcich, dva skúšobné testy na zápočet 2, planárne grafy a digrafy; každá kapitola je označená ZP1, ZP2 alebo navyše
 - 📊 **História** testov s detailom, body a riešeniami
 - 🌙 Tmavý / svetlý režim
 

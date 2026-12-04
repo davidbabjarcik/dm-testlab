@@ -30,6 +30,22 @@ let timerInterval = null;
 
 const $ = id => document.getElementById(id);
 
+// Verzia aplikácie (musí sa zhodovať s package.json)
+const APP_VERSION = '1.4.0';
+
+// Značka, ku ktorému zápočtu patrí kapitola alebo typ príkladu
+function zpBadge(x) {
+  if (x.topic === 'extra') return '<span class="zpb extra" title="Mimo rozsahu zápočtov, až na skúšku">navyše</span>';
+  const z = [x.zp, ...(x.zps || [])].sort();
+  if (z.length > 1) return '<span class="zpb both" title="Týka sa oboch zápočtov">ZP1 + ZP2</span>';
+  return `<span class="zpb z${z[0]}" title="Zápočet ${z[0]}">ZP${z[0]}</span>`;
+}
+function zpLine(x) {
+  if (x.topic === 'extra') return 'Mimo rozsahu zápočtov, látka na skúšku.';
+  const z = [x.zp, ...(x.zps || [])];
+  return z.length > 1 ? 'Týka sa zápočtu 1 aj zápočtu 2.' : `Patrí k zápočtu ${z[0]}.`;
+}
+
 // Zvolený zápočet: 1, 2 alebo 0 (všetko)
 const ZP_NAMES = { 1: 'Zápočet 1', 2: 'Zápočet 2', 0: 'Všetko' };
 const ZP_DESC = {
@@ -139,8 +155,9 @@ function lock(root) {
   root.querySelectorAll('input, select').forEach(i => { i.disabled = true; });
 }
 
-function taskCardHTML(t, i, max) {
-  return `<div class="card task" id="task${i}">` +
+// prefix odlíši precvičovanie a test, aby sa ich úlohy nezamieňali
+function taskCardHTML(t, i, max, prefix = 'task') {
+  return `<div class="card task" id="${prefix}${i}">` +
     `<div class="task-h"><span class="task-no">Úloha ${i + 1}.</span> <span class="pts">(${max} b)</span> <span class="task-title">${t.title}</span></div>` +
     `<div class="statement">${t.statement}</div><div class="form">${t.form}</div>` +
     `<div class="result"></div></div>`;
@@ -165,7 +182,7 @@ function renderPracticeList() {
       items.map(t => {
         const s = stats[t.id];
         const pct = s && s.max ? Math.round(100 * s.pts / s.max) : null;
-        return `<button class="gen-btn" data-practice="${t.id}"><b>${t.title}</b><span>${t.desc}</span>` +
+        return `<button class="gen-btn" data-practice="${t.id}"><b>${t.title} ${zpBadge(t)}</b><span>${t.desc}</span>` +
           `<span class="gen-stat">${s ? `${s.n}× · úspešnosť ${pct} %` : 'zatiaľ neriešené'}</span></button>`;
       }).join('') + '</div></div>';
   }).join('');
@@ -184,7 +201,8 @@ function newPractice() {
   practice.task = t;
   practice.checked = false;
   $('practiceTitle').textContent = gen.title;
-  $('practiceBox').innerHTML = taskCardHTML(t, 0, 5).replace('Úloha 1.', 'Príklad');
+  $('practiceBox').innerHTML = taskCardHTML(t, 0, 5).replace('Úloha 1.', 'Príklad')
+    .replace('<div class="form">', guideHTML(practice.id) + '<div class="form">');
   $('practiceSol').innerHTML = '';
   $('btnCheck').disabled = false;
   window.scrollTo(0, 0);
@@ -216,11 +234,12 @@ let exam = null;
 
 function startExam(key) {
   const cfg = EXAMS[key];
-  const tasks = cfg.slots.map(slot => Tasks[U.pick(slot)].gen());
-  exam = { key, cfg, tasks, start: new Date().toLocaleString('sk-SK'), done: false };
+  const ids = cfg.slots.map(slot => U.pick(slot));
+  const tasks = ids.map(id => Tasks[id].gen());
+  exam = { key, cfg, tasks, ids, start: new Date().toLocaleString('sk-SK'), done: false };
   $('examTitle').textContent = cfg.name;
   $('examSummary').innerHTML = '';
-  $('examBox').innerHTML = tasks.map((t, i) => taskCardHTML(t, i, 5)).join('');
+  $('examBox').innerHTML = tasks.map((t, i) => taskCardHTML(t, i, 5, 'exam')).join('');
   $('btnSubmit').style.display = '';
   $('examTimer').style.display = '';
   showScreen('exam');
@@ -237,10 +256,10 @@ function submitExam() {
   stopTimer();
   let score = 0, total = 0;
   const items = exam.tasks.map((t, i) => {
-    const root = $('task' + i);
+    const root = $('exam' + i);
     const res = t.check(root);
     lock(root);
-    root.querySelector('.result').innerHTML = feedbackHTML(res) + solutionBlock(t.solution, res.score < res.max);
+    root.querySelector('.result').innerHTML = feedbackHTML(res) + guideHTML(exam.ids[i]) + solutionBlock(t.solution, res.score < res.max);
     score += res.score; total += res.max;
     return { title: t.title, statement: t.statement, parts: res.parts, score: res.score, max: res.max, solution: t.solution };
   });
@@ -429,7 +448,7 @@ function renderTheory() {
   $('theoryNav').innerHTML = THEORY_GROUPS.map(tp => {
     const items = THEORY.filter(t => t.topic === tp.id && inZp(t));
     return items.length ? `<div class="tnav-group"><div class="tnav-h">${tp.icon} ${topicName(tp)}</div>` +
-      items.map(t => `<button class="tnav-btn" data-tid="${t.id}" onclick="openTheory('${t.id}')">${t.title}</button>`).join('') +
+      items.map(t => `<button class="tnav-btn" data-tid="${t.id}" onclick="openTheory('${t.id}')"><span>${t.title}</span>${zpBadge(t)}</button>`).join('') +
       '</div>' : '';
   }).join('');
 }
@@ -437,7 +456,7 @@ function renderTheory() {
 function openTheory(id) {
   const t = THEORY.find(x => x.id === id) || (settings.zp === 2 && THEORY.find(x => x.id === 'plan2')) || THEORY[0];
   document.querySelectorAll('.tnav-btn').forEach(b => b.classList.toggle('on', b.dataset.tid === t.id));
-  $('theoryContent').innerHTML = `<h2>${t.title}</h2>${t.html}` + (t.practice.length
+  $('theoryContent').innerHTML = `<h2>${t.title}</h2><p class="zpline">${zpBadge(t)} ${zpLine(t)}</p>${t.html}` + (t.practice.length
     ? `<div class="practice-links">Precvičiť: ${t.practice.map(p => `<button class="btn-primary small" data-practice="${p}">${Tasks[p].title}</button>`).join('')}</div>` : '');
   showScreen('theory');
 }
@@ -468,6 +487,7 @@ async function init() {
   // staršie uložené nastavenia ešte nemali zvolený zápočet
   if (![0, 1, 2].includes(settings.zp)) settings.zp = 2;
   applyTheme();
+  $('appVersion').textContent = 'verzia ' + APP_VERSION;
   renderZp();
   renderHistory();
   showScreen('home');

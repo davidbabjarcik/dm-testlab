@@ -1,6 +1,6 @@
 {
   "name": "dm-testlab",
-  "version": "1.1.0",
+  "version": "1.4.0",
   "description": "DM TestLab – offline precvičovanie Diskrétnej matematiky (FEI TUKE)",
   "main": "main.js",
   "author": "Dávid Babjarčík",

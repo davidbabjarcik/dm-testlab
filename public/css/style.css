@@ -300,6 +300,20 @@ body.dark { --pen: #8db4ff; --pen-red: #ff8f9b; --grid: #243249; }
 .bl-km .cell small { position: absolute; top: 2px; right: 4px; font-size: 0.65rem; color: var(--muted); }
 .bl-km .one { background: var(--ok-bg); font-weight: 700; }
 .bl-sol { margin: 12px 0; }
+.zpb { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; vertical-align: middle; white-space: nowrap; letter-spacing: 0.02em; }
+.zpb.z1 { background: rgba(22, 163, 74, 0.18); color: var(--secondary); }
+.zpb.z2 { background: rgba(37, 99, 235, 0.18); color: var(--primary); }
+.zpb.both { background: rgba(147, 51, 234, 0.18); color: #9333ea; }
+body.dark .zpb.both { color: #c084fc; }
+.zpb.extra { background: var(--mid-bg); color: var(--warn); }
+.tnav-btn { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.tnav-btn.on .zpb { background: white; color: var(--primary); }
+.zpline { color: var(--muted); font-size: 0.9rem; margin: -4px 0 14px; }
+.guide { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card2); }
+.guide summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+.guide-body { padding: 0 16px 12px; }
+.guide-body ol, .guide-body ul { margin: 6px 0; padding-left: 1.3em; }
+.guide-body li { margin: 4px 0; }
 .dg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
 .dg-grid figure { margin: 0; text-align: center; }
 .dg-grid svg { width: 120px; height: auto; }
