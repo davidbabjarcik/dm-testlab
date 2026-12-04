@@ -43,8 +43,23 @@ Formuly sa píšu tlačidlami (¬ ∧ ∨ ⇒ ⇔) alebo z klávesnice: `! & | -
 ## 🚀 Spustenie
 
 - 🌐 **Online:** https://davidbabjarcik.github.io/dm-testlab/
-- 💾 **Windows inštalátor (.exe):** [Releases](https://github.com/davidbabjarcik/dm-testlab/releases/latest)
+- 💾 **Windows (.exe) a Mac (.dmg):** [Releases](https://github.com/davidbabjarcik/dm-testlab/releases/latest)
 - Bez inštalácie – stačí otvoriť `public/index.html` v prehliadači (dáta sa ukladajú do prehliadača).
+
+### 🍎 Inštalácia na Macu
+
+1. Zisti, aký máš Mac:  → **O tomto Macu**.
+   - **Čip Apple M1, M2, M3…** → stiahni `DM-TestLab-…-arm64.dmg`
+   - **Procesor Intel** → stiahni `DM-TestLab-…-x64.dmg`
+2. Otvor stiahnutý `.dmg` a presuň **DM TestLab** do priečinka **Aplikácie**.
+3. Pri prvom spustení macOS napíše, že aplikáciu nevie overiť (nie je podpísaná certifikátom Apple). Klikni **Hotovo**.
+4. Otvor **Nastavenia systému → Súkromie a bezpečnosť**, dole pri DM TestLab klikni **Aj tak otvoriť** a potvrď heslom. Na starších macOS stačí na aplikáciu kliknúť pravým tlačidlom a zvoliť **Otvoriť**.
+5. Ak macOS hlási, že aplikácia je **poškodená**, spusti v Termináli:
+   ```bash
+   xattr -cr "/Applications/DM TestLab.app"
+   ```
+
+Na Macu funguje aj webová verzia v Safari alebo Chrome, bez inštalácie.
 
 Zo zdrojového kódu ako desktopová aplikácia:
 
