@@ -149,6 +149,43 @@ Object.entries(ZP2_REAL).forEach(([code, v]) => {
   });
 });
 
+// =======================
+// Dve varianty zápočtu 1 (Z-03, Z-04): ako test s hodnotením aj ako kapitoly
+// =======================
+const ZP1_REAL = {
+  'Z-03': {
+    tasks: [
+      { id: 'relation-inf', opt: { key: 'x+y-odd' } },
+      { id: 'entail', opt: { S: ['!x<=>z', 'y|z', 'y=>!x'], a: '!x&y' } },
+      { id: 'clauses-sat', opt: { S: ['x|!z', 'y=>(t|u)', '!(u&!z)', 'z|y|t', '!t&!y'] } }
+    ]
+  },
+  'Z-04': {
+    tasks: [
+      { id: 'relation-inf', opt: { key: 'x<=2y' } },
+      { id: 'boolean-min', opt: { mask: 135, ndt: '(x∧y∧z)∨(¬x∧y∧¬z)∨(¬x∧¬y∧¬z)∨(¬x∧¬y∧z)' } },
+      { id: 'clauses-sat', opt: { S: ['!(!x&y)', 'z|t|u', '!x', 'z=>(x|y)', 'x|y|z', '!t&u'] } }
+    ]
+  }
+};
+
+Object.entries(ZP1_REAL).forEach(([code, v]) => {
+  EXAMS['real-' + code] = {
+    zp: 1, real: true,
+    name: `Skupina ${code}`,
+    desc: v.tasks.map(t => Tasks[t.id].title).join(' · '),
+    time: 45,
+    fixed: v.tasks
+  };
+  const parts = v.tasks.map(t => Tasks[t.id].gen(t.opt));
+  THEORY.push({
+    id: code.toLowerCase().replace('-', ''), zp: 1, topic: 'vzor', title: `Zápočet 1: skupina ${code}`,
+    practice: [...new Set(v.tasks.map(t => t.id))],
+    html: '<p>Skutočná zápočtová písomka 1, čas 45 minút, 3 × 5 bodov. Ako test s hodnotením ju spustíš na úvodnej obrazovke v časti Skutočný zápočet 1.</p>' +
+      parts.map((p, i) => `<h3>Úloha ${i + 1}</h3><div class="statement">${p.statement}</div>${Blocks.sol(p.solution)}`).join('')
+  });
+});
+
 // vzorové písomky zoradené podľa názvu (vzor pre opakujúcich, potom skupiny podľa čísla)
 (() => {
   const idx = THEORY.map((t, i) => t.topic === 'vzor' ? i : -1).filter(i => i >= 0);

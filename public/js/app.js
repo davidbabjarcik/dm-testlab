@@ -31,7 +31,7 @@ let timerInterval = null;
 const $ = id => document.getElementById(id);
 
 // Verzia aplikácie (musí sa zhodovať s package.json)
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 
 // Značka, ku ktorému zápočtu patrí kapitola alebo typ príkladu
 function zpBadge(x) {
@@ -480,7 +480,7 @@ function renderExamButtons() {
   const list = Object.entries(EXAMS).filter(([, e]) => inZp(e));
   const real = list.filter(([, e]) => e.real), rand = list.filter(([, e]) => !e.real);
   $('examButtons').innerHTML = rand.map(btn).join('') +
-    (real.length ? `<div class="exam-real"><h4>Skutočný zápočet 2 (4. 12. 2026)</h4><p class="muted">Presné zadania všetkých štyroch skupín. Návody a riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${real.map(btn).join('')}</div></div>` : '');
+    ([1, 2].map(z => { const g = real.filter(([, e]) => e.zp === z); return g.length ? `<div class="exam-real"><h4>Skutočný zápočet ${z}${z === 2 ? ' (4. 12. 2026)' : ''}</h4><p class="muted">Presné zadania skupín zo skutočnej písomky (${g.length}). Návody a riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${g.map(btn).join('')}</div></div>` : ''; }).join(''));
 }
 
 async function init() {

@@ -14,6 +14,7 @@ a ukáže celý postup riešenia.
   - *Zápočet 1* – logika, rezolučná metóda, boolovské funkcie, binárne relácie
   - *Zápočet 2* – od čiastočne usporiadaných množín po kostry grafu
 - 📝 **Zápočtový test** – 3 úlohy × 5 bodov, 50 minút (Zápočet 1; Zápočet 2 – skupina A, skupina B a celý rozsah; Mix)
+- 🎓 **Skutočný zápočet 1** – presné zadania skupín Z-03 a Z-04 (45 min) ako test s hodnotením aj ako kapitoly s riešením; nová úloha na vlastnosti relácie na ℕ, ℤ, ℝ s kontrapríkladmi
 - 🎓 **Skutočný zápočet 2 (4. 12. 2026)** – presné zadania skupín Z-20, Z-21, Z-22 a Z-23 ako test s hodnotením aj ako kapitoly s riešením
 - 🎯 **Precvičovanie** – 18 typov príkladov, ku každému návod (postup, typické chyby, kontrola), kontrola po častiach a riešenie krok po kroku:
   - tautológia / kontradikcia / splniteľná formula (pravdivostná tabuľka)

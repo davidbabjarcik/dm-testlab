@@ -83,6 +83,18 @@ const GUIDES = {
     traps: ['Z (1, 2) a (2, 1) musí pri tranzitívnosti platiť (1, 1).', '„Nie je symetrická“ neznamená „je antisymetrická“.'],
     check: 'Ku každej vlastnosti, ktorá neplatí, napíš kontrapríklad (KP).'
   },
+  'relation-inf': {
+    steps: [
+      'Prepíš si podmienku relácie a dosaď do nej konkrétne čísla, aby si videl, ako sa správa.',
+      '<b>Reflexívnosť:</b> dosaď y = x. Platí podmienka pre <i>každé</i> x? Ak nie, KP je jedno x, napr. (1, 1) ∉ R.',
+      '<b>Symetria:</b> vymeň x a y. Ak sa podmienka nezmení (x + y = y + x, |x − y| = |y − x|), je symetrická. Inak nájdi (a, b) ∈ R s (b, a) ∉ R.',
+      '<b>Antisymetria:</b> hľadaj dve <i>rôzne</i> čísla, ktoré sú v relácii oboma smermi. Ak existujú, je to KP.',
+      '<b>Tranzitívnosť:</b> skús reťaz (a, b), (b, c) ∈ R s (a, c) ∉ R. Pri nerovnostiach zvoľ a čo najväčšie a c čo najmenšie.',
+      'Pri každej vlastnosti, ktorá platí, napíš krátke všeobecné zdôvodnenie; pri každej, ktorá neplatí, jeden konkrétny KP.'
+    ],
+    traps: ['Príklad nestačí na dôkaz, že vlastnosť platí – na vyvrátenie stačí jeden KP.', 'Pozor na 0 a záporné čísla v ℤ (napr. (1, −1) pri deliteľnosti).', 'x < y je antisymetrická (predpoklad nikdy nenastane), ale nie reflexívna.'],
+    check: 'Over KP dosadením: musí platiť, čo tvrdíš, že ∈ R, a neplatiť, čo tvrdíš, že ∉ R.'
+  },
   'lattice': {
     steps: [
       '<b>Hasseho diagram:</b> zoraď prvky od najmenších. Hranu nakresli iba vtedy, keď horný prvok pokrýva dolný (nič medzi nimi neleží).',

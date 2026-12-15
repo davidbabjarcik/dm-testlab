@@ -159,8 +159,83 @@ reg('formula-type', 'logic', 'Tautológia, kontradikcia, splniteľná',
 // =======================
 // 2. VYPLÝVANIE
 // =======================
+// pevné zadanie zo skutočnej písomky: je M splniteľná a platí M ⊨ α (bez rezolúcie, tabuľkou)
+function entailFixed(opt) {
+  const S = opt.S.map(Logic.parse), a = Logic.parse(opt.a);
+  const name = opt.name || 'M';
+  const sat = Logic.satisfiable(S), ea = Logic.entails(S, a);
+  const vars = Logic.varsOf([...S, a]);
+  const Strue = v => S.every(f => Logic.ev(f, v));
+  const cols = [
+    ...S.map(f => ({ h: Logic.str(f), fn: v => Logic.ev(f, v) })),
+    { h: 'α', fn: v => Logic.ev(a, v), main: true }
+  ];
+  const tbl = Logic.table(vars, cols, v => Strue(v) ? 'hl' : '',
+    (c, v, val) => (c.main && Strue(v) && !val) ? 'bad' : '');
+  const models = Logic.assignments(vars).filter(Strue);
+  const kp = Logic.assignments(vars).find(v => Strue(v) && !Logic.ev(a, v));
+  return {
+    title: 'Splniteľnosť a vyplývanie bez rezolúcie',
+    statement: `Daná je množina formúl ${fm(name + ' = {' + S.map(Logic.str).join(', ') + '}')} a formula ${fm('α: ' + Logic.str(a))}. ` +
+      `Bez použitia rezolučnej metódy zistite, či je ${name} splniteľná a či ${fm(name + ' ⊨ α')}.`,
+    form: F.part(`a) Je ${name} splniteľná?`, 2, F.yesNo('s')) +
+      F.part(`b) Platí ${name} ⊨ α?`, 3, F.yesNo('a')),
+    check(root) {
+      const s = read.one(root, 's'), x = read.one(root, 'a');
+      markChips(root, 's', [sat ? 'y' : 'n']);
+      markChips(root, 'a', [ea ? 'y' : 'n']);
+      return result([
+        P(`a) ${name} splniteľná`, s === (sat ? 'y' : 'n') ? 2 : 0, 2, yn(s), YN(sat)),
+        P(`b) ${name} ⊨ α`, x === (ea ? 'y' : 'n') ? 3 : 0, 3, yn(x), YN(ea))
+      ]);
+    },
+    solution: `<p>Urobíme pravdivostnú tabuľku. Zvýraznené sú riadky, v ktorých sú pravdivé <b>všetky</b> formuly z ${name}. Červená 0 = protipríklad.</p>${tbl}<ul>` +
+      `<li>${name} je <b>${sat ? 'splniteľná' : 'nesplniteľná'}</b>${sat ? ` – modely: ${models.map(Logic.assignStr).join('; ')}` : ' – žiadny riadok nie je zvýraznený'}.</li>` +
+      `<li>${name} ⊨ α <b>${ea ? 'platí' : 'neplatí'}</b>${ea ? (sat ? ' – vo všetkých modeloch je α = 1' : ' – z nesplniteľnej množiny vyplýva všetko') :
+        ` – protipríklad ${Logic.assignStr(kp)}: všetky formuly z ${name} sú pravdivé, ale α = 0`}.</li></ul>` +
+      `<p class="muted">Rýchlejšie bez celej tabuľky: najprv nájdi ohodnotenia, pri ktorých platí ${name} (začni od formúl, ktoré veľa určujú, napr. ¬x ⇔ z), a v nich over α.</p>`
+  };
+}
+
+// pevný systém formúl zo skutočnej písomky: prepis na klauzuly + rezolučná tabuľka
+function clausesFixed(opt) {
+  const S = opt.S.map(Logic.parse);
+  const K = Logic.dedupe(S.flatMap(Logic.toClauses));
+  const sat = Logic.clauseSetSat(K);
+  const vars = Logic.varsOf(S);
+  const model = sat ? fullModel(K, vars) : null;
+  return {
+    title: 'Splniteľnosť systému formúl rezolúciou',
+    statement: `Rezolučnou metódou zistite, či je splniteľný systém formúl ${fm('S = {' + S.map(Logic.str).join(', ') + '}')}. Ak je splniteľný, uveďte ohodnotenie, pri ktorom sú pravdivé všetky formuly.`,
+    form: F.part('a) Je S splniteľný?', 3, F.yesNo('s')) +
+      F.part('b) Ohodnotenie, pri ktorom sú pravdivé všetky formuly S', 2,
+        F.radio('x', [{ v: 'y', l: 'existuje (zadaj ho)' }, { v: 'n', l: 'neexistuje' }]) + F.assign('m', vars)),
+    check(root) {
+      const s = read.one(root, 's'), x = read.one(root, 'x'), m = read.assign(root, 'm');
+      markChips(root, 's', [sat ? 'y' : 'n']);
+      markChips(root, 'x', [sat ? 'y' : 'n']);
+      let pb = 0, yb = x === 'n' ? 'neexistuje' : '—';
+      if (!sat && x === 'n') pb = 2;
+      if (sat && x === 'y') {
+        const ok = m && S.every(f => Logic.ev(f, m));
+        pb = ok ? 2 : 0;
+        yb = m ? Logic.assignStr(m) + (ok ? '' : ' – nesplní všetky formuly') : 'nevyplnené';
+      }
+      return result([
+        P('a) splniteľnosť', s === (sat ? 'y' : 'n') ? 3 : 0, 3, yn(s), YN(sat)),
+        P('b) ohodnotenie', pb, 2, yb, sat ? Logic.assignStr(model) + ' (alebo iné vyhovujúce)' : 'neexistuje')
+      ]);
+    },
+    solution: `<p>Každú formulu prepíšeme na klauzuly:</p><ul>` +
+      S.map(f => `<li>${fm(Logic.cnfSteps(f).join('  |=|  '))}</li>`).join('') +
+      `</ul><p>Systém klauzúl: ${fm('K = ' + Logic.clauseSetStr(K))}</p>` + resolutionHTML(K) +
+      `<p><b>Záver:</b> ${sat ? `F sa neodvodila, S je <b>splniteľný</b>, napr. ${Logic.assignStr(model)}.` : 'odvodili sme F, S je <b>nesplniteľný</b>.'}</p>`
+  };
+}
+
 reg('entail', 'logic', 'Splniteľnosť a vyplývanie S ⊨ φ',
-  'Systém formúl, splniteľnosť a sémantický dôsledok.', () => {
+  'Systém formúl, splniteľnosť a sémantický dôsledok.', opt => {
+    if (opt) return entailFixed(opt);
     const vs = ['p', 'q', 'r'];
     const ops = ['imp', 'imp', 'or', 'and', 'eq', 'not'];
     const wantUnsat = U.chance(0.12);
@@ -346,7 +421,8 @@ reg('resolution', 'logic', 'Rezolučná metóda: platí S ⊨ φ?',
 // 5. SPLNITEĽNOSŤ SYSTÉMU KLAUZÚL
 // =======================
 reg('clauses-sat', 'logic', 'Splniteľnosť systému klauzúl',
-  'Robinsonov princíp a zrýchlená rezolučná metóda.', () => {
+  'Robinsonov princíp a zrýchlená rezolučná metóda.', opt => {
+    if (opt) return clausesFixed(opt);
     const vs = ['a', 'b', 'c', 'd'];
     const want = U.chance(0.5);
     let K;
@@ -426,10 +502,11 @@ function cubeStr(c, vs, dnf) {
 }
 
 reg('boolean-min', 'logic', 'Boolovská funkcia: NDT, NKT, minimalizácia',
-  'Úplné normálne tvary a Karnaughova mapa.', () => {
+  'Úplné normálne tvary a Karnaughova mapa.', opt => {
     const vs = ['x', 'y', 'z'];
     let mask;
-    do { mask = U.rnd(1, 254); } while (![2, 3, 4, 5, 6].includes(8 - popcount(mask)));
+    if (opt) mask = opt.mask;
+    else do { mask = U.rnd(1, 254); } while (![2, 3, 4, 5, 6].includes(8 - popcount(mask)));
     function popcount(m) { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; }
     const val = m => (mask >> m) & 1;
     const bits = m => [(m >> 2) & 1, (m >> 1) & 1, m & 1].join('');
@@ -457,7 +534,31 @@ reg('boolean-min', 'logic', 'Boolovská funkcia: NDT, NKT, minimalizácia',
       const note = !eq ? ' (nerealizuje f)' : !form ? ` (nie je v ${dnf ? 'DT' : 'KT'})` : !minimal ? ` (nie je minimálny: ${nL} literálov, dá sa ${best.lits})` : '';
       return [pts, Logic.str(r.f) + note];
     };
-    return {
+    // úplný KT: konjunkcia elementárnych disjunkcií, každá obsahuje x, y, z práve raz
+    const scoreNKT = s => {
+      const r = tryParse(s);
+      if (r.err) return [0, r.err];
+      const eq = Logic.equivFn(r.f, vs, fn);
+      const full = Logic.isCNF(r.f) && Logic.flat(r.f, 'and').every(c => {
+        const ls = Logic.flat(c, 'or').map(l => Logic.str(l).replace('¬', ''));
+        return ls.length === 3 && vs.every(v => ls.includes(v));
+      });
+      return [eq && full ? 1 : 0, Logic.str(r.f) + (!eq ? ' (nerealizuje f)' : !full ? ' (nie je úplný KT)' : '')];
+    };
+    const fixedOut = opt && {
+      title: 'Boolovská funkcia: NKT, MDT, MKT',
+      statement: `Boolovská funkcia f(x, y, z) je daná normálnym disjunktívnym tvarom ${fm(opt.ndt)}. Nájdite jej normálny konjunktívny tvar (NKT), minimálny disjunktívny tvar (MDT) a minimálny konjunktívny tvar (MKT).`,
+      form: F.part('a) NKT', 1, F.formula('n', 'napr. (x ∨ y ∨ ¬z) ∧ (¬x ∨ y ∨ z)')) +
+        F.part('b) MDT', 2, F.formula('d', 'napr. (¬x ∧ ¬z) ∨ (y ∧ z)')) +
+        F.part('c) MKT', 2, F.formula('k', 'napr. (y ∨ ¬z) ∧ (¬x ∨ z)')),
+      check(root) {
+        const [pn, yn_] = scoreNKT(read.text(root, 'n'));
+        const [pa, ya] = scoreForm(read.text(root, 'd'), true, 2, mdt);
+        const [pb, yb] = scoreForm(read.text(root, 'k'), false, 2, mkt);
+        return result([P('a) NKT', pn, 1, yn_, nkt), P('b) MDT', pa, 2, ya, mdtS), P('c) MKT', pb, 2, yb, mktS)]);
+      }
+    };
+    const out = {
       title: 'Minimálne tvary boolovskej funkcie',
       statement: `Boolovská funkcia f(x, y, z) nadobúda hodnotu 0 v argumentoch <b>${zeros.map(bits).join(', ')}</b> a hodnotu 1 v ostatných argumentoch. Nájdite jej minimálny disjunktívny tvar (MDT) a minimálny konjunktívny tvar (MKT).`,
       form: F.part('a) MDT', 3, F.formula('d', 'napr. (¬x ∧ ¬z) ∨ (y ∧ z)')) +
@@ -475,6 +576,8 @@ reg('boolean-min', 'logic', 'Boolovská funkcia: NDT, NKT, minimalizácia',
         `<p>Jednotky združujeme do čo najväčších obdĺžnikov veľkosti 1, 2, 4 (aj cez okraj mapy) → <b>MDT:</b> ${fm(mdtS)}</p>` +
         `<p>Nuly združujeme rovnako, z každej skupiny vznikne elementárna disjunkcia → <b>MKT:</b> ${fm(mktS)}</p>`
     };
+    if (fixedOut) Object.assign(out, fixedOut);
+    return out;
   });
 
 // =======================
@@ -520,6 +623,104 @@ reg('relation-props', 'rel', 'Vlastnosti binárnej relácie',
         Object.keys(names).map(k => `<li><b>${pr[k].ok ? '' : 'nie je '}${names[k]}</b> – ${why[k]}</li>`).join('') +
         `</ul><p>Typ: <b>${kinds[kind]}</b>${isEq ? `. Triedy ekvivalencie: ${Rel.classes(A, R).map(c => '{' + c.join(', ') + '}').join(', ')}` : ''}.</p>` +
         `<p class="muted">Ekvivalencia = R + S + T, čiastočné usporiadanie = R + AS + T.</p>`
+    };
+  });
+
+// =======================
+// 7b. RELÁCIA NA NEKONEČNEJ MNOŽINE (ℕ, ℤ, ℝ) – dôkaz alebo kontrapríklad
+// =======================
+// ok: vlastnosť platí; why: zdôvodnenie (pri neplatnej vlastnosti KP); fn slúži na kontrolu v testoch
+const REL_INF = [
+  { key: 'x<=2y', set: 'ℕ', def: 'x ≤ 2y', fn: (x, y) => x <= 2 * y, p: {
+    refl: [1, 'x ≤ 2x platí pre každé x ∈ ℕ'],
+    sym: [0, 'KP: (1, 3) ∈ R, lebo 1 ≤ 6, ale (3, 1) ∉ R, lebo 3 ≤ 2 neplatí'],
+    anti: [0, 'KP: (1, 2) ∈ R (1 ≤ 4) aj (2, 1) ∈ R (2 ≤ 2), ale 1 ≠ 2'],
+    trans: [0, 'KP: (3, 2) ∈ R (3 ≤ 4), (2, 1) ∈ R (2 ≤ 2), ale (3, 1) ∉ R (3 ≤ 2 neplatí)'] } },
+  { key: 'x+y-odd', set: 'ℤ', def: 'x + y je nepárne', fn: (x, y) => Math.abs(x + y) % 2 === 1, p: {
+    refl: [0, 'KP: (1, 1) ∉ R, lebo 1 + 1 = 2 je párne (x + x = 2x je vždy párne)'],
+    sym: [1, 'x + y = y + x, teda ak je x + y nepárne, je nepárne aj y + x'],
+    anti: [0, 'KP: (1, 2) ∈ R aj (2, 1) ∈ R (súčet 3), ale 1 ≠ 2'],
+    trans: [0, 'KP: (1, 2) ∈ R, (2, 3) ∈ R (súčty 3 a 5), ale (1, 3) ∉ R, lebo 1 + 3 = 4 je párne'] } },
+  { key: 'x+y-even', set: 'ℤ', def: 'x + y je párne', fn: (x, y) => Math.abs(x + y) % 2 === 0, p: {
+    refl: [1, 'x + x = 2x je párne'],
+    sym: [1, 'x + y = y + x'],
+    anti: [0, 'KP: (1, 3) ∈ R aj (3, 1) ∈ R (súčet 4), ale 1 ≠ 3'],
+    trans: [1, 'ak x + y aj y + z sú párne, tak x + z = (x + y) + (y + z) − 2y je párne'] } },
+  { key: 'mod3', set: 'ℤ', def: '3 delí x − y', fn: (x, y) => (x - y) % 3 === 0, p: {
+    refl: [1, 'x − x = 0 = 3 · 0'],
+    sym: [1, 'ak x − y = 3k, tak y − x = 3 · (−k)'],
+    anti: [0, 'KP: (0, 3) ∈ R aj (3, 0) ∈ R, ale 0 ≠ 3'],
+    trans: [1, 'ak x − y = 3k a y − z = 3l, tak x − z = 3(k + l)'] } },
+  { key: 'div-N', set: 'ℕ', def: 'x delí y', fn: (x, y) => y % x === 0, pos: true, p: {
+    refl: [1, 'x = 1 · x'],
+    sym: [0, 'KP: (1, 2) ∈ R, ale 2 nedelí 1, teda (2, 1) ∉ R'],
+    anti: [1, 'ak x | y a y | x, tak x ≤ y a y ≤ x, teda x = y'],
+    trans: [1, 'ak y = kx a z = ly, tak z = (lk)x'] } },
+  { key: 'div-Z', set: 'ℤ ∖ {0}', def: 'x delí y', fn: (x, y) => y % x === 0, nz: true, p: {
+    refl: [1, 'x = 1 · x'],
+    sym: [0, 'KP: (1, 2) ∈ R, ale 2 nedelí 1, teda (2, 1) ∉ R'],
+    anti: [0, 'KP: (1, −1) ∈ R aj (−1, 1) ∈ R, ale 1 ≠ −1'],
+    trans: [1, 'ak y = kx a z = ly, tak z = (lk)x'] } },
+  { key: 'x<=y+2', set: 'ℝ', def: 'x ≤ y + 2', fn: (x, y) => x <= y + 2, p: {
+    refl: [1, 'x ≤ x + 2 platí vždy'],
+    sym: [0, 'KP: (0, 5) ∈ R (0 ≤ 7), ale (5, 0) ∉ R (5 ≤ 2 neplatí)'],
+    anti: [0, 'KP: (0, 1) ∈ R (0 ≤ 3) aj (1, 0) ∈ R (1 ≤ 2), ale 0 ≠ 1'],
+    trans: [0, 'KP: (4, 2) ∈ R (4 ≤ 4), (2, 0) ∈ R (2 ≤ 2), ale (4, 0) ∉ R (4 ≤ 2 neplatí)'] } },
+  { key: 'x<y', set: 'ℤ', def: 'x < y', fn: (x, y) => x < y, p: {
+    refl: [0, 'KP: (1, 1) ∉ R, lebo 1 < 1 neplatí'],
+    sym: [0, 'KP: (1, 2) ∈ R, ale (2, 1) ∉ R'],
+    anti: [1, 'x < y a y < x nemôže platiť súčasne, predpoklad nie je nikdy splnený'],
+    trans: [1, 'z x < y a y < z vyplýva x < z'] } },
+  { key: 'xy>0', set: 'ℤ', def: 'x · y > 0', fn: (x, y) => x * y > 0, p: {
+    refl: [0, 'KP: (0, 0) ∉ R, lebo 0 · 0 = 0'],
+    sym: [1, 'x · y = y · x'],
+    anti: [0, 'KP: (1, 2) ∈ R aj (2, 1) ∈ R, ale 1 ≠ 2'],
+    trans: [1, 'x · y > 0 a y · z > 0 znamená, že x, y, z sú nenulové a majú rovnaké znamienko, teda x · z > 0'] } },
+  { key: '|x-y|<=1', set: 'ℤ', def: '|x − y| ≤ 1', fn: (x, y) => Math.abs(x - y) <= 1, p: {
+    refl: [1, '|x − x| = 0 ≤ 1'],
+    sym: [1, '|x − y| = |y − x|'],
+    anti: [0, 'KP: (1, 2) ∈ R aj (2, 1) ∈ R, ale 1 ≠ 2'],
+    trans: [0, 'KP: (1, 2) ∈ R, (2, 3) ∈ R, ale (1, 3) ∉ R, lebo |1 − 3| = 2'] } },
+  { key: 'x>=y', set: 'ℝ', def: 'x ≥ y', fn: (x, y) => x >= y, p: {
+    refl: [1, 'x ≥ x'],
+    sym: [0, 'KP: (2, 1) ∈ R, ale (1, 2) ∉ R'],
+    anti: [1, 'z x ≥ y a y ≥ x vyplýva x = y'],
+    trans: [1, 'z x ≥ y a y ≥ z vyplýva x ≥ z'] } }
+];
+
+reg('relation-inf', 'rel', 'Relácia na nekonečnej množine',
+  'Vlastnosti relácie na ℕ, ℤ, ℝ: dôkaz alebo kontrapríklad.', opt => {
+    const r = opt ? REL_INF.find(x => x.key === opt.key) : U.pick(REL_INF);
+    const names = { refl: 'reflexívna', sym: 'symetrická', anti: 'antisymetrická', trans: 'tranzitívna' };
+    const ok = k => !!r.p[k][0];
+    const isEq = ok('refl') && ok('sym') && ok('trans'), isPO = ok('refl') && ok('anti') && ok('trans');
+    const kind = isEq ? 'eq' : isPO ? 'po' : 'none';
+    const kinds = { eq: 'ekvivalencia', po: 'čiastočné usporiadanie', none: 'ani jedno' };
+    const defs = {
+      refl: '∀x: (x, x) ∈ R',
+      sym: '∀x, y: (x, y) ∈ R ⇒ (y, x) ∈ R',
+      anti: '∀x, y: (x, y) ∈ R ∧ (y, x) ∈ R ⇒ x = y',
+      trans: '∀x, y, z: (x, y) ∈ R ∧ (y, z) ∈ R ⇒ (x, z) ∈ R'
+    };
+    return {
+      title: 'Vlastnosti relácie na nekonečnej množine',
+      statement: `Na množine ${r.set} je daná relácia ${fm(`R = {(x, y) ∈ ${r.set} × ${r.set} : ${r.def}}`)}. Zistite, či je R reflexívna, symetrická, antisymetrická a tranzitívna. Ak vlastnosť nemá, uveďte kontrapríklad (KP).`,
+      form: Object.keys(names).map(k => F.part(`Je R ${names[k]}?`, 1, F.yesNo(k))).join('') +
+        F.part('Typ relácie', 1, F.radio('kind', Object.entries(kinds).map(([v, l]) => ({ v, l })))),
+      check(root) {
+        const parts = Object.keys(names).map(k => {
+          const u = read.one(root, k);
+          markChips(root, k, [ok(k) ? 'y' : 'n']);
+          return P(names[k], u === (ok(k) ? 'y' : 'n') ? 1 : 0, 1, yn(u), YN(ok(k)));
+        });
+        const u = read.one(root, 'kind');
+        markChips(root, 'kind', [kind]);
+        parts.push(P('typ relácie', u === kind ? 1 : 0, 1, u ? kinds[u] : null, kinds[kind]));
+        return result(parts);
+      },
+      solution: `<p>Množina je nekonečná, takže maticu ani graf nenakreslíme. Vlastnosť, ktorá platí, zdôvodníme všeobecne; vlastnosť, ktorá neplatí, vyvrátime <b>jedným konkrétnym kontrapríkladom</b>.</p><ul>` +
+        Object.keys(names).map(k => `<li><b>${ok(k) ? '' : 'nie je '}${names[k]}</b> <span class="muted">(${defs[k]})</span> – ${r.p[k][1]}</li>`).join('') +
+        `</ul><p>Typ: <b>${kinds[kind]}</b>.</p><p class="muted">Ekvivalencia = R + S + T, čiastočné usporiadanie = R + AS + T.</p>`
     };
   });
 
@@ -1084,9 +1285,9 @@ const EXAMS = {
   z1: {
     zp: 1,
     name: 'Zápočet 1',
-    desc: 'Formula a systém formúl, rezolučná metóda, binárna relácia.',
-    time: 50,
-    slots: [['entail', 'formula-type'], ['resolution', 'resolution', 'clauses-sat'], ['relation-props']]
+    desc: 'Formula alebo boolovská funkcia, rezolučná metóda, binárna relácia (aj na ℕ, ℤ, ℝ).',
+    time: 45,
+    slots: [['entail', 'formula-type', 'boolean-min'], ['resolution', 'resolution', 'clauses-sat'], ['relation-props', 'relation-inf']]
   },
   z2a: {
     zp: 2,
@@ -1114,6 +1315,6 @@ const EXAMS = {
     name: 'Mix – všetko',
     desc: 'Po jednej úlohe z logiky, relácií a grafov.',
     time: 50,
-    slots: [['formula-type', 'entail', 'cnf', 'resolution', 'clauses-sat', 'boolean-min'], ['relation-props', 'bounds', 'lattice'], ['havel', 'matrix-dist', 'connected', 'spanning', 'tree-center', 'complement']]
+    slots: [['formula-type', 'entail', 'cnf', 'resolution', 'clauses-sat', 'boolean-min'], ['relation-props', 'relation-inf', 'bounds', 'lattice'], ['havel', 'matrix-dist', 'connected', 'spanning', 'tree-center', 'complement']]
   }
 };
