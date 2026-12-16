@@ -31,30 +31,33 @@ let timerInterval = null;
 const $ = id => document.getElementById(id);
 
 // Verzia aplikácie (musí sa zhodovať s package.json)
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 
 // Značka, ku ktorému zápočtu patrí kapitola alebo typ príkladu
 function zpBadge(x) {
+  if (x.zp === 3) return '<span class="zpb z3" title="Patrí ku skúške">Skúška</span>';
   if (x.topic === 'extra') return '<span class="zpb extra" title="Mimo rozsahu zápočtov, až na skúšku">navyše</span>';
   const z = [x.zp, ...(x.zps || [])].sort();
   if (z.length > 1) return '<span class="zpb both" title="Týka sa oboch zápočtov">ZP1 + ZP2</span>';
   return `<span class="zpb z${z[0]}" title="Zápočet ${z[0]}">ZP${z[0]}</span>`;
 }
 function zpLine(x) {
+  if (x.zp === 3) return 'Patrí ku skúške (celý semester).';
   if (x.topic === 'extra') return 'Mimo rozsahu zápočtov, látka na skúšku.';
   const z = [x.zp, ...(x.zps || [])];
   return z.length > 1 ? 'Týka sa zápočtu 1 aj zápočtu 2.' : `Patrí k zápočtu ${z[0]}.`;
 }
 
-// Zvolený zápočet: 1, 2 alebo 0 (všetko)
-const ZP_NAMES = { 1: 'Zápočet 1', 2: 'Zápočet 2', 0: 'Všetko' };
+// Zvolený zápočet: 1, 2, 3 (skúška) alebo 0 (všetko)
+const ZP_NAMES = { 1: 'Zápočet 1', 2: 'Zápočet 2', 3: 'Skúška', 0: 'Všetko' };
 const ZP_DESC = {
   1: 'Výroková logika, rezolučná metóda, boolovské funkcie a binárne relácie.',
   2: 'Od čiastočne usporiadaných množín po kostry grafu.',
+  3: 'Celý semester: príklady zo starých skúšok, teória na zakrúžkovanie a otvorené otázky.',
   0: 'Celý semester spolu.'
 };
-const inZp = x => !settings.zp || x.zp === settings.zp || (x.zps || []).includes(settings.zp);
-const topicName = tp => tp.id !== 'rel' || !settings.zp ? tp.name : settings.zp === 1 ? 'Binárne relácie' : 'Usporiadania a zväzy';
+const inZp = x => !x.hidden && (!settings.zp || settings.zp === 3 || x.zp === settings.zp || (x.zps || []).includes(settings.zp));
+const topicName = tp => tp.id !== 'rel' || !settings.zp || settings.zp === 3 ? tp.name : settings.zp === 1 ? 'Binárne relácie' : 'Usporiadania a zväzy';
 
 function setZp(zp) {
   settings.zp = zp;
@@ -236,7 +239,7 @@ function startExam(key) {
   const cfg = EXAMS[key];
   // skutočná písomka má pevné zadania, ostatné testy náhodné
   const ids = cfg.fixed ? cfg.fixed.map(t => t.id) : cfg.slots.map(slot => U.pick(slot));
-  const tasks = cfg.fixed ? cfg.fixed.map(t => Tasks[t.id].gen(t.opt)) : ids.map(id => Tasks[id].gen());
+  const tasks = cfg.fixed ? cfg.fixed.map(t => t._sk ? skGenFixed(t) : Tasks[t.id].gen(t.opt)) : ids.map(id => Tasks[id].gen());
   exam = { key, cfg, tasks, ids, start: new Date().toLocaleString('sk-SK'), done: false };
   $('examTitle').textContent = cfg.name;
   $('examSummary').innerHTML = '';
@@ -265,7 +268,7 @@ function submitExam() {
     return { title: t.title, statement: t.statement, parts: res.parts, score: res.score, max: res.max, solution: t.solution };
   });
   const percent = Math.round(100 * score / total);
-  $('examSummary').innerHTML = summaryHTML(score, total, percent);
+  $('examSummary').innerHTML = summaryHTML(score, total, percent, exam.cfg.zp === 3);
   $('btnSubmit').style.display = 'none';
   $('examTimer').style.display = 'none';
   histList.push({ id: Date.now(), type: 'exam', name: exam.cfg.name, start: exam.start, score, total, percent, items });
@@ -274,7 +277,9 @@ function submitExam() {
   window.scrollTo(0, 0);
 }
 
-function summaryHTML(score, total, percent) {
+function summaryHTML(score, total, percent, sk) {
+  if (sk) return `<div class="card summary ${percent >= 50 ? 'pass' : 'fail'}"><div class="big">${score} / ${total} b (${percent} %)</div>` +
+    `<div>Príkladová časť skúšky. Na skutočnej skúške sa pripočíta ešte teória (zakrúžkovanie a otvorené otázky) – precvič si ju v kapitolách Teória na skúšku.</div></div>`;
   const pass = score >= Math.ceil(total * 16 / 30);
   return `<div class="card summary ${pass ? 'pass' : 'fail'}"><div class="big">${score} / ${total} b (${percent} %)</div>` +
     `<div>${pass ? '✅ Na zápočet by to stačilo' : '❌ Na zápočet by to zatiaľ nestačilo'} – treba aspoň 16 z 30 bodov (pomerne ${Math.ceil(total * 16 / 30)} z ${total}).</div></div>`;
@@ -443,7 +448,8 @@ function removeFromList(kind, id) {
 // =======================
 // TEÓRIA
 // =======================
-const THEORY_GROUPS = [{ id: 'prep2', name: 'Príprava na zápočet 2', icon: '📌' }, { id: 'vzor', name: 'Vzorové písomky', icon: '📄' }, ...TOPICS];
+const THEORY_GROUPS = [{ id: 'skteoria', name: 'Teória na skúšku', icon: '📚' }, { id: 'skuska', name: 'Skúšky z minulých rokov', icon: '🎓' },
+  { id: 'prep2', name: 'Príprava na zápočet 2', icon: '📌' }, { id: 'vzor', name: 'Vzorové písomky', icon: '📄' }, ...TOPICS];
 
 function renderTheory() {
   $('theoryNav').innerHTML = THEORY_GROUPS.map(tp => {
@@ -476,11 +482,14 @@ function toggleTheme() {
 }
 
 function renderExamButtons() {
-  const btn = ([k, e]) => `<button class="exam-btn" onclick="startExam('${k}')"><b>${e.name}</b><span>${e.desc}</span><span class="muted">3 úlohy × 5 b · ${e.time} min</span></button>`;
-  const list = Object.entries(EXAMS).filter(([, e]) => inZp(e));
+  const cnt = e => (e.fixed || e.slots).length;
+  const btn = ([k, e]) => `<button class="exam-btn" onclick="startExam('${k}')"><b>${e.name}</b><span>${e.desc}</span><span class="muted">${cnt(e)} ${cnt(e) >= 5 ? 'úloh' : 'úlohy'} × 5 b · ${e.time} min</span></button>`;
+  // v režime Skúška iba skúškové testy, inak podľa zápočtu
+  const list = Object.entries(EXAMS).filter(([, e]) => settings.zp === 3 ? e.zp === 3 : inZp(e));
   const real = list.filter(([, e]) => e.real), rand = list.filter(([, e]) => !e.real);
   $('examButtons').innerHTML = rand.map(btn).join('') +
-    ([1, 2].map(z => { const g = real.filter(([, e]) => e.zp === z); return g.length ? `<div class="exam-real"><h4>Skutočný zápočet ${z}${z === 2 ? ' (4. 12. 2026)' : ''}</h4><p class="muted">Presné zadania skupín zo skutočnej písomky (${g.length}). Návody a riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${g.map(btn).join('')}</div></div>` : ''; }).join(''));
+    ([1, 2].map(z => { const g = real.filter(([, e]) => e.zp === z); return g.length ? `<div class="exam-real"><h4>Skutočný zápočet ${z}${z === 2 ? ' (4. 12. 2026)' : ''}</h4><p class="muted">Presné zadania skupín zo skutočnej písomky (${g.length}). Návody a riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${g.map(btn).join('')}</div></div>` : ''; }).join('')) +
+    (() => { const g = real.filter(([, e]) => e.zp === 3); return g.length ? `<div class="exam-real"><h4>Skúšky z minulých rokov</h4><p class="muted">Prepísané zadania starých skúšok (${g.length}): papierové z januára 2018 a online, pravdepodobne 2020 – 2021. Body každej úlohy sú prepočítané na 5. Riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${g.map(btn).join('')}</div></div>` : ''; })();
 }
 
 async function init() {
@@ -489,7 +498,7 @@ async function init() {
     Store.load('stats', {}), Store.load('settings', { theme: 'dark' })
   ]);
   // staršie uložené nastavenia ešte nemali zvolený zápočet
-  if (![0, 1, 2].includes(settings.zp)) settings.zp = 2;
+  if (![0, 1, 2, 3].includes(settings.zp)) settings.zp = 2;
   applyTheme();
   $('appVersion').textContent = 'verzia ' + APP_VERSION;
   renderZp();

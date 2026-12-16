@@ -163,7 +163,10 @@ reg('formula-type', 'logic', 'Tautológia, kontradikcia, splniteľná',
 function entailFixed(opt) {
   const S = opt.S.map(Logic.parse), a = Logic.parse(opt.a);
   const name = opt.name || 'M';
-  const sat = Logic.satisfiable(S), ea = Logic.entails(S, a);
+  const ask = opt.ask || ['sat', 'ent'];
+  // pri skúške S-20 sa splniteľnosť pýta pre inú množinu (M) ako vyplývanie (N)
+  const SM = opt.satM ? opt.satM.map(Logic.parse) : S, satName = opt.satM ? 'M' : name;
+  const sat = Logic.satisfiable(SM), ea = Logic.entails(S, a);
   const vars = Logic.varsOf([...S, a]);
   const Strue = v => S.every(f => Logic.ev(f, v));
   const cols = [
@@ -174,26 +177,33 @@ function entailFixed(opt) {
     (c, v, val) => (c.main && Strue(v) && !val) ? 'bad' : '');
   const models = Logic.assignments(vars).filter(Strue);
   const kp = Logic.assignments(vars).find(v => Strue(v) && !Logic.ev(a, v));
+  const both = ask.length === 2, ps = both ? 2 : 5, pe = both ? 3 : 5;
+  const satModels = Logic.assignments(Logic.varsOf(SM)).filter(v => SM.every(f => Logic.ev(f, v)));
   return {
-    title: 'Splniteľnosť a vyplývanie bez rezolúcie',
-    statement: `Daná je množina formúl ${fm(name + ' = {' + S.map(Logic.str).join(', ') + '}')} a formula ${fm('α: ' + Logic.str(a))}. ` +
-      `Bez použitia rezolučnej metódy zistite, či je ${name} splniteľná a či ${fm(name + ' ⊨ α')}.`,
-    form: F.part(`a) Je ${name} splniteľná?`, 2, F.yesNo('s')) +
-      F.part(`b) Platí ${name} ⊨ α?`, 3, F.yesNo('a')),
+    title: both ? 'Splniteľnosť a vyplývanie bez rezolúcie' : ask[0] === 'sat' ? 'Splniteľnosť množiny formúl' : 'Sémantické vyplývanie',
+    statement: opt.text || (`Daná je množina formúl ${fm(name + ' = {' + S.map(Logic.str).join(', ') + '}')} a formula ${fm('α: ' + Logic.str(a))}. ` +
+      `Bez použitia rezolučnej metódy zistite, či je ${name} splniteľná a či ${fm(name + ' ⊨ α')}.`),
+    form: (ask.includes('sat') ? F.part(`${both ? 'a) ' : ''}Je ${satName} splniteľná?`, ps, F.yesNo('s')) : '') +
+      (ask.includes('ent') ? F.part(`${both ? 'b) ' : ''}Platí ${name} ⊨ α?`, pe, F.yesNo('a')) : ''),
     check(root) {
-      const s = read.one(root, 's'), x = read.one(root, 'a');
-      markChips(root, 's', [sat ? 'y' : 'n']);
-      markChips(root, 'a', [ea ? 'y' : 'n']);
-      return result([
-        P(`a) ${name} splniteľná`, s === (sat ? 'y' : 'n') ? 2 : 0, 2, yn(s), YN(sat)),
-        P(`b) ${name} ⊨ α`, x === (ea ? 'y' : 'n') ? 3 : 0, 3, yn(x), YN(ea))
-      ]);
+      const parts = [];
+      if (ask.includes('sat')) {
+        const s = read.one(root, 's');
+        markChips(root, 's', [sat ? 'y' : 'n']);
+        parts.push(P(`${satName} splniteľná`, s === (sat ? 'y' : 'n') ? ps : 0, ps, yn(s), YN(sat)));
+      }
+      if (ask.includes('ent')) {
+        const x = read.one(root, 'a');
+        markChips(root, 'a', [ea ? 'y' : 'n']);
+        parts.push(P(`${name} ⊨ α`, x === (ea ? 'y' : 'n') ? pe : 0, pe, yn(x), YN(ea)));
+      }
+      return result(parts);
     },
     solution: `<p>Urobíme pravdivostnú tabuľku. Zvýraznené sú riadky, v ktorých sú pravdivé <b>všetky</b> formuly z ${name}. Červená 0 = protipríklad.</p>${tbl}<ul>` +
-      `<li>${name} je <b>${sat ? 'splniteľná' : 'nesplniteľná'}</b>${sat ? ` – modely: ${models.map(Logic.assignStr).join('; ')}` : ' – žiadny riadok nie je zvýraznený'}.</li>` +
+      (ask.includes('sat') ? `<li>${satName} je <b>${sat ? 'splniteľná' : 'nesplniteľná'}</b>${sat ? ` – modely: ${satModels.map(Logic.assignStr).join('; ')}` : ' – žiadne ohodnotenie nesplní všetky formuly'}.</li>` : '') +
       (S.some(f => Logic.str(f) === Logic.str(a)) ? `<li>Všimni si: α je priamo prvkom ${name}. V každom modeli ${name} je teda α pravdivá, takže ${name} ⊨ α platí hneď (ak je ${name} splniteľná, stačí uviesť jeden model).</li>` : '') +
-      `<li>${name} ⊨ α <b>${ea ? 'platí' : 'neplatí'}</b>${ea ? (sat ? ' – vo všetkých modeloch je α = 1' : ' – z nesplniteľnej množiny vyplýva všetko') :
-        ` – protipríklad ${Logic.assignStr(kp)}: všetky formuly z ${name} sú pravdivé, ale α = 0`}.</li></ul>` +
+      (!ask.includes('ent') ? '</ul>' : `<li>${name} ⊨ α <b>${ea ? 'platí' : 'neplatí'}</b>${ea ? (Logic.satisfiable(S) ? ' – vo všetkých modeloch je α = 1' : ' – z nesplniteľnej množiny vyplýva všetko') :
+        ` – protipríklad ${Logic.assignStr(kp)}: všetky formuly z ${name} sú pravdivé, ale α = 0`}.</li></ul>`) +
       `<p class="muted">Rýchlejšie bez celej tabuľky: najprv nájdi ohodnotenia, pri ktorých platí ${name} (začni od formúl, ktoré veľa určujú, napr. ¬x ⇔ z), a v nich over α.</p>`
   };
 }
@@ -710,7 +720,7 @@ reg('relation-inf', 'rel', 'Relácia na nekonečnej množine',
     };
     return {
       title: 'Vlastnosti relácie na nekonečnej množine',
-      statement: `Na množine ${r.set} je daná relácia ${fm(`R = {(x, y) ∈ ${r.set} × ${r.set} : ${r.def}}`)}. Zistite, či je R reflexívna, symetrická, antisymetrická a tranzitívna. Ak vlastnosť nemá, uveďte kontrapríklad (KP).`,
+      statement: `Na množine ${r.set} je daná relácia ${fm(`R = {(x, y) ∈ ${r.setName || r.set} × ${r.setName || r.set} : ${r.def}}`)}. Zistite, či je R reflexívna, symetrická, antisymetrická a tranzitívna. Ak vlastnosť nemá, uveďte kontrapríklad (KP).`,
       form: Object.keys(names).map(k => F.part(`Je R ${names[k]}?`, 1, F.yesNo(k))).join('') +
         F.part('Typ relácie', 1, F.radio('kind', Object.entries(kinds).map(([v, l]) => ({ v, l })))),
       check(root) {
@@ -724,7 +734,7 @@ reg('relation-inf', 'rel', 'Relácia na nekonečnej množine',
         parts.push(P('typ relácie', u === kind ? 1 : 0, 1, u ? kinds[u] : null, kinds[kind]));
         return result(parts);
       },
-      solution: `<p>Množina je nekonečná, takže maticu ani graf nenakreslíme. Vlastnosť, ktorá platí, zdôvodníme všeobecne; vlastnosť, ktorá neplatí, vyvrátime <b>jedným konkrétnym kontrapríkladom</b>.</p><ul>` +
+      solution: `<p>${r.fin ? 'Množina je malá, dá sa to overiť aj tabuľkou, ale stačí všeobecné zdôvodnenie.' : 'Množina je nekonečná, takže maticu ani graf nenakreslíme.'} Vlastnosť, ktorá platí, zdôvodníme všeobecne; vlastnosť, ktorá neplatí, vyvrátime <b>jedným konkrétnym kontrapríkladom</b>.</p><ul>` +
         Object.keys(names).map(k => `<li><b>${ok(k) ? '' : 'nie je '}${names[k]}</b> <span class="muted">(${defs[k]})</span> – ${r.p[k][1]}</li>`).join('') +
         `</ul><p>Typ: <b>${kinds[kind]}</b>.</p><p class="muted">Ekvivalencia = R + S + T, čiastočné usporiadanie = R + AS + T.</p>`
     };
@@ -891,7 +901,7 @@ reg('havel', 'graph', 'Grafová postupnosť s parametrom k',
 reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
   'Matice B⁽ᵏ⁾ s boolovským násobením.', (opt) => {
     let n, edges, D, diam;
-    const K = opt?.k || 3, withDiam = !!opt?.diameter;
+    const K = opt?.k || 3, G = opt?.gt || K, withDiam = !!opt?.diameter;
     if (opt) {
       n = opt.B.length;
       edges = [];
@@ -914,17 +924,17 @@ reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
     const pk = ([i, j]) => `${i}-${j}`;
     const pl = ([i, j]) => `{${lab[i]}, ${lab[j]}}`;
     const d3 = pairs.filter(([i, j]) => D[i][j] === K).map(pk);
-    const dgt = pairs.filter(([i, j]) => D[i][j] > K).map(pk);
+    const dgt = pairs.filter(([i, j]) => D[i][j] > G).map(pk);
     const ecc = D.map(r => Math.max(...r));
     const rad = Math.min(...ecc);
     const center = U.range(n).filter(i => ecc[i] === rad);
     const pows = Graph.boolPowers(B);
     return {
       title: 'Vzdialenosti v grafe',
-      statement: `Graf G je zadaný maticou susednosti B. Bez kreslenia grafu určte: (a) dvojice vrcholov, ktoré majú vzdialenosť rovnú ${K}; (b) dvojice vrcholov, ktoré majú vzdialenosť väčšiu ako ${K}; (c) polomer${withDiam ? ', priemer' : ''} a stred grafu G.` +
+      statement: `Graf G je zadaný maticou susednosti B. Bez kreslenia grafu určte: (a) dvojice vrcholov, ktoré majú vzdialenosť rovnú ${K}; (b) dvojice vrcholov, ktoré majú vzdialenosť väčšiu ako ${G}; (c) polomer${withDiam ? ', priemer' : ''} a stred grafu G.` +
         `<div class="center">B = ${U.matrix(B, lab, lab)}</div>`,
       form: F.part(`a) Vzdialenosť presne ${K}`, 2, F.chips('a', pairs.map(p => ({ v: pk(p), l: pl(p) })))) +
-        F.part(`b) Vzdialenosť väčšia ako ${K}`, 1, F.chips('b', pairs.map(p => ({ v: pk(p), l: pl(p) })))) +
+        F.part(`b) Vzdialenosť väčšia ako ${G}`, 1, F.chips('b', pairs.map(p => ({ v: pk(p), l: pl(p) })))) +
         (withDiam ? F.part('c) Polomer r(G) a priemer P(G)', 1, `<div class="assign"><label>r(G) = ${F.num('r')}</label><label>P(G) = ${F.num('p')}</label></div>`, 'Bod je za obe hodnoty správne.')
           : F.part('c) Polomer r(G)', 1, F.num('r'))) +
         F.part('d) Stred grafu', 1, F.chips('s', lab.map((l, i) => ({ v: i, l })))),
@@ -936,7 +946,7 @@ reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
         const nm = keys => U.list(keys.map(k => pl(k.split('-').map(Number))));
         return result([
           P(`a) vzdialenosť ${K}`, sa === 0 ? 2 : sa === 1 && a.length ? 1 : 0, 2, nm(a), nm(d3)),
-          P(`b) vzdialenosť > ${K}`, U.setEq(b, dgt) ? 1 : 0, 1, nm(b), nm(dgt)),
+          P(`b) vzdialenosť > ${G}`, U.setEq(b, dgt) ? 1 : 0, 1, nm(b), nm(dgt)),
           withDiam ? P('c) polomer a priemer', r === rad && read.num(root, 'p') === diam ? 1 : 0, 1, `r = ${r ?? '–'}, P = ${read.num(root, 'p') ?? '–'}`, `r = ${rad}, P = ${diam}`)
             : P('c) polomer', r === rad ? 1 : 0, 1, r, rad),
           P('d) stred', U.setEq(s, center) ? 1 : 0, 1, U.list(s.map(i => lab[i])), U.list(center.map(i => lab[i])))
@@ -945,7 +955,7 @@ reg('matrix-dist', 'graph', 'Vzdialenosti, polomer a stred z matice',
       solution: `<p>B⁽¹⁾ = B + jednotky na diagonále, B⁽ᵏ⁾ = B⁽ᵏ⁻¹⁾ · B⁽¹⁾ (boolovsky: 1 + 1 = 1). Platí b⁽ᵏ⁾ᵢⱼ = 1 ⇔ d(vᵢ, vⱼ) ≤ k. Zvýraznené sú jednotky, ktoré pribudli v danom kroku.</p><div class="mx-row">` +
         pows.map((M, k) => `<div><div class="mx-title">B<sup>(${k + 1})</sup></div>${U.matrix(M, lab, lab, (i, j) => (k > 0 && M[i][j] && !pows[k - 1][i][j]) ? 'new' : '')}</div>`).join('') +
         `</div><ul><li>Vzdialenosť ${K} (nula v B<sup>(${K - 1})</sup>, jednotka v B<sup>(${K})</sup>): ${U.list(d3.map(k => pl(k.split('-').map(Number))))}</li>` +
-        `<li>Vzdialenosť &gt; ${K} (nula aj v B<sup>(${K})</sup>): ${U.list(dgt.map(k => pl(k.split('-').map(Number)) + ` (d = ${D[k.split('-')[0]][k.split('-')[1]]})`))}</li></ul>` +
+        `<li>Vzdialenosť &gt; ${G} (nula aj v B<sup>(${G})</sup>): ${U.list(dgt.map(k => pl(k.split('-').map(Number)) + ` (d = ${D[k.split('-')[0]][k.split('-')[1]]})`))}</li></ul>` +
         `<table class="res"><tr><th>vrchol</th>${lab.map(l => `<th>${l}</th>`).join('')}</tr><tr><td>excentricita e(v)</td>${ecc.map((e, i) => `<td class="${center.includes(i) ? 'hl' : ''}">${e}</td>`).join('')}</tr></table>` +
         `<p>Polomer r(G) = min e(v) = <b>${rad}</b>, priemer P(G) = max e(v) = ${diam}, stred = <b>{${center.map(i => lab[i]).join(', ')}}</b>. Kontrola: r ≤ P ≤ 2r.</p>` +
         `<p>Pre kontrolu – graf:</p>${Draw.graph(n, edges, lab, { nodeCls: i => center.includes(i) ? 'hlnode' : '' })}`

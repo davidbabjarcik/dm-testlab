@@ -15,7 +15,7 @@
   <header>
     <div>
       <h1>DM TestLab</h1>
-      <div class="muted">Diskrétna matematika · FEI TUKE · príprava na zápočet · <span id="appVersion"></span></div>
+      <div class="muted">Diskrétna matematika · FEI TUKE · príprava na zápočet a skúšku · <span id="appVersion"></span></div>
     </div>
     <button class="icon-btn" onclick="toggleTheme()" title="Svetlý / tmavý režim">🌙</button>
   </header>
@@ -24,6 +24,7 @@
     <div class="zp-switch" role="group" aria-label="Výber zápočtu">
       <button class="zp-btn" data-zp="1" onclick="setZp(1)">Zápočet 1</button>
       <button class="zp-btn" data-zp="2" onclick="setZp(2)">Zápočet 2</button>
+      <button class="zp-btn" data-zp="3" onclick="setZp(3)">Skúška</button>
       <button class="zp-btn" data-zp="0" onclick="setZp(0)">Všetko</button>
     </div>
     <div id="zpDesc" class="muted"></div>
@@ -31,7 +32,7 @@
 
   <div class="card">
     <h3>📝 Zápočtový test</h3>
-    <p class="muted">Ako naozaj: 3 úlohy po 5 bodov, čas ako na písomke (zápočet 1: 45 min, zápočet 2: 50 min). Po odovzdaní uvidíš body, chyby a celý postup riešenia.</p>
+    <p class="muted">Ako naozaj: 3 úlohy po 5 bodov, čas ako na písomke (zápočet 1: 45 min, zápočet 2: 50 min, skúška: 5 úloh, 90 min). Po odovzdaní uvidíš body, chyby a celý postup riešenia.</p>
     <div class="exam-grid" id="examButtons"></div>
   </div>
 
@@ -168,6 +169,7 @@
 <script src="js/material4.js"></script>
 <script src="js/material5.js"></script>
 <script src="js/guides.js"></script>
+<script src="js/skuska.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

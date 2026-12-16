@@ -307,6 +307,8 @@ body.dark { --pen: #8db4ff; --pen-red: #ff8f9b; --grid: #243249; }
 .zpb.z2 { background: rgba(37, 99, 235, 0.18); color: var(--primary); }
 .zpb.both { background: rgba(147, 51, 234, 0.18); color: #9333ea; }
 body.dark .zpb.both { color: #c084fc; }
+.zpb.z3 { background: rgba(220, 38, 38, 0.16); color: #dc2626; }
+body.dark .zpb.z3 { color: #f87171; }
 .zpb.extra { background: var(--mid-bg); color: var(--warn); }
 .tnav-btn { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .tnav-btn.on .zpb { background: white; color: var(--primary); }
@@ -329,3 +331,16 @@ body.dark .zpb.both { color: #c084fc; }
   #theoryNav { position: static; }
   h1 { font-size: 1.6rem; }
 }
+
+/* Skúška: ohodnotené grafy, vstupy matíc */
+.wg .wlabel { font-size: 12px; font-weight: 700; fill: var(--text); stroke: var(--card); stroke-width: 3px; paint-order: stroke; text-anchor: middle; dominant-baseline: middle; }
+.wg .arrowhead { fill: var(--muted, #888); }
+.wg .edge { stroke: var(--muted, #888); stroke-width: 1.6; }
+.wg .hl-edge { stroke: #dc2626; stroke-width: 3.2; }
+.wg .nlabel.small { font-size: 11px; }
+.wg .node.c0 { fill: #93c5fd; } .wg .node.c1 { fill: #fca5a5; } .wg .node.c2 { fill: #86efac; }
+.wg .node.c3 { fill: #fcd34d; } .wg .node.c4 { fill: #d8b4fe; } .wg .node.c5 { fill: #67e8f9; }
+input.num.wide { width: 16em; max-width: 100%; }
+input.num.tiny { width: 3.4em; padding: 4px; text-align: center; }
+table.mx-in { border-collapse: collapse; }
+table.mx-in th, table.mx-in td { padding: 2px 4px; text-align: center; }
