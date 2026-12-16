@@ -25,7 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          # Intel Mac: Apple Silicon stroje GitHubu býva plné, toto zostaví obe .dmg
+          - os: macos-15-intel
             platform: mac
             args: --mac dmg --arm64 --x64
             files: dist/*.dmg
@@ -47,6 +48,8 @@ jobs:
           if [ "$want" = "all" ] || [ "$want" = "${{ matrix.platform }}" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.skip.outputs.run == 'true'
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v4
         if: steps.skip.outputs.run == 'true'
         with:
