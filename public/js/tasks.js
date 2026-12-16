@@ -191,6 +191,7 @@ function entailFixed(opt) {
     },
     solution: `<p>Urobíme pravdivostnú tabuľku. Zvýraznené sú riadky, v ktorých sú pravdivé <b>všetky</b> formuly z ${name}. Červená 0 = protipríklad.</p>${tbl}<ul>` +
       `<li>${name} je <b>${sat ? 'splniteľná' : 'nesplniteľná'}</b>${sat ? ` – modely: ${models.map(Logic.assignStr).join('; ')}` : ' – žiadny riadok nie je zvýraznený'}.</li>` +
+      (S.some(f => Logic.str(f) === Logic.str(a)) ? `<li>Všimni si: α je priamo prvkom ${name}. V každom modeli ${name} je teda α pravdivá, takže ${name} ⊨ α platí hneď (ak je ${name} splniteľná, stačí uviesť jeden model).</li>` : '') +
       `<li>${name} ⊨ α <b>${ea ? 'platí' : 'neplatí'}</b>${ea ? (sat ? ' – vo všetkých modeloch je α = 1' : ' – z nesplniteľnej množiny vyplýva všetko') :
         ` – protipríklad ${Logic.assignStr(kp)}: všetky formuly z ${name} sú pravdivé, ale α = 0`}.</li></ul>` +
       `<p class="muted">Rýchlejšie bez celej tabuľky: najprv nájdi ohodnotenia, pri ktorých platí ${name} (začni od formúl, ktoré veľa určujú, napr. ¬x ⇔ z), a v nich over α.</p>`
@@ -681,6 +682,11 @@ const REL_INF = [
     sym: [1, '|x − y| = |y − x|'],
     anti: [0, 'KP: (1, 2) ∈ R aj (2, 1) ∈ R, ale 1 ≠ 2'],
     trans: [0, 'KP: (1, 2) ∈ R, (2, 3) ∈ R, ale (1, 3) ∉ R, lebo |1 − 3| = 2'] } },
+  { key: '|x-y|<=3', set: 'ℤ', def: '|x − y| ≤ 3', fn: (x, y) => Math.abs(x - y) <= 3, p: {
+    refl: [1, '|x − x| = 0 ≤ 3'],
+    sym: [1, '|x − y| = |y − x|'],
+    anti: [0, 'KP: (1, 2) ∈ R aj (2, 1) ∈ R (|1 − 2| = 1 ≤ 3), ale 1 ≠ 2'],
+    trans: [0, 'KP: (0, 3) ∈ R, (3, 6) ∈ R, ale (0, 6) ∉ R, lebo |0 − 6| = 6 > 3'] } },
   { key: 'x>=y', set: 'ℝ', def: 'x ≥ y', fn: (x, y) => x >= y, p: {
     refl: [1, 'x ≥ x'],
     sym: [0, 'KP: (2, 1) ∈ R, ale (1, 2) ∉ R'],

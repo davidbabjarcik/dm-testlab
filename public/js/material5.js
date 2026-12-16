@@ -153,6 +153,13 @@ Object.entries(ZP2_REAL).forEach(([code, v]) => {
 // Dve varianty zápočtu 1 (Z-03, Z-04): ako test s hodnotením aj ako kapitoly
 // =======================
 const ZP1_REAL = {
+  'Z-01': {
+    tasks: [
+      { id: 'relation-inf', opt: { key: '|x-y|<=3' } },
+      { id: 'entail', opt: { S: ['!y=>x', 'y<=>z', 'y|x'], a: '!y=>x' } },
+      { id: 'clauses-sat', opt: { S: ['p|q|r', 'p=>(s|t)', '!(s&!t)', '!t&!q', '!p|!r'] } }
+    ]
+  },
   'Z-03': {
     tasks: [
       { id: 'relation-inf', opt: { key: 'x+y-odd' } },
