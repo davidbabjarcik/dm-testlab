@@ -31,7 +31,7 @@ let timerInterval = null;
 const $ = id => document.getElementById(id);
 
 // Verzia aplikácie (musí sa zhodovať s package.json)
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 
 // Značka, ku ktorému zápočtu patrí kapitola alebo typ príkladu
 function zpBadge(x) {
@@ -486,9 +486,10 @@ function renderExamButtons() {
   const btn = ([k, e]) => `<button class="exam-btn" onclick="startExam('${k}')"><b>${e.name}</b><span>${e.desc}</span><span class="muted">${cnt(e)} ${cnt(e) >= 5 ? 'úloh' : 'úlohy'} × 5 b · ${e.time} min</span></button>`;
   // v režime Skúška iba skúškové testy, inak podľa zápočtu
   const list = Object.entries(EXAMS).filter(([, e]) => settings.zp === 3 ? e.zp === 3 : inZp(e));
-  const real = list.filter(([, e]) => e.real), rand = list.filter(([, e]) => !e.real);
+  const real = list.filter(([, e]) => e.real && !e.old), old = list.filter(([, e]) => e.old), rand = list.filter(([, e]) => !e.real);
   $('examButtons').innerHTML = rand.map(btn).join('') +
     ([1, 2].map(z => { const g = real.filter(([, e]) => e.zp === z); return g.length ? `<div class="exam-real"><h4>Skutočný zápočet ${z}${z === 2 ? ' (4. 12. 2026)' : ''}</h4><p class="muted">Presné zadania skupín zo skutočnej písomky (${g.length}). Návody a riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${g.map(btn).join('')}</div></div>` : ''; }).join('')) +
+    (old.length ? `<div class="exam-real"><h4>Zápočty z minulých rokov</h4><p class="muted">Staršie zadania (${old.length}): zápočty z roku 2021, online zápočty a vzor pre opakujúcich. Body sú ako na pôvodnej písomke, riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${old.map(btn).join('')}</div></div>` : '') +
     (() => { const g = real.filter(([, e]) => e.zp === 3); return g.length ? `<div class="exam-real"><h4>Skúšky z minulých rokov</h4><p class="muted">Prepísané zadania starých skúšok (${g.length}): papierové z januára 2018 a online, pravdepodobne 2020 – 2021. Body každej úlohy sú prepočítané na 5. Riešenia uvidíš po odovzdaní.</p><div class="exam-grid">${g.map(btn).join('')}</div></div>` : ''; })();
 }
 

@@ -16,6 +16,7 @@ a ukáže celý postup riešenia.
 - 📝 **Zápočtový test** – 3 úlohy × 5 bodov, 50 minút (Zápočet 1; Zápočet 2 – skupina A, skupina B a celý rozsah; Mix)
 - 🎓 **Skutočný zápočet 1** – presné zadania skupín Z-01, Z-03 a Z-04 (45 min) ako test s hodnotením aj ako kapitoly s riešením; nová úloha na vlastnosti relácie na ℕ, ℤ, ℝ s kontrapríkladmi
 - 🏛️ **Skúška** – nový režim: 14 starých skúšok (papierové z januára 2018, online pravdepodobne z rokov 2020 – 2021) ako testy s hodnotením aj riešené kapitoly, teória na zakrúžkovanie, osnovy otvorených otázok a nové úlohy: Prim, Kruskal, Dijkstra, Floyd, koreňové kostry, Huffmanov kód, farbenie grafu, acyklickosť digrafu, boolovská funkcia 4 premenných
+- 🗂️ **Zápočty z minulých rokov** – zápočty 1 a 2 z roku 2021 (skupiny A – E), online zápočty Z-12 a Z-28, starší zápočet KMTI Z-01 a vzorová písomka pre opakujúcich, ako testy s hodnotením aj riešené kapitoly
 - 🎓 **Skutočný zápočet 2 (4. 12. 2026)** – presné zadania skupín Z-20, Z-21, Z-22 a Z-23 ako test s hodnotením aj ako kapitoly s riešením
 - 🎯 **Precvičovanie** – 18 typov príkladov, ku každému návod (postup, typické chyby, kontrola), kontrola po častiach a riešenie krok po kroku:
   - tautológia / kontradikcia / splniteľná formula (pravdivostná tabuľka)

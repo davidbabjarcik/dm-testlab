@@ -583,6 +583,7 @@ reg('acyclic', 'graph', 'Je digraf acyklický?',
         const a = read.one(root, 'a');
         markChips(root, 'a', [acyc ? 'y' : 'n']);
         const s = skSeq(read.text(root, 's'), lab);
+        if (!acyc && s.length > 2 && s[0] === s[s.length - 1]) s.pop(); // cyklus zapísaný aj s návratom do začiatku
         const has = (x, y) => g.edges.some(([p, q]) => p - 1 === x && q - 1 === y);
         let ok = false;
         if (s.length && !s.includes(-1)) {
