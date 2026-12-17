@@ -31,7 +31,7 @@ let timerInterval = null;
 const $ = id => document.getElementById(id);
 
 // Verzia aplikácie (musí sa zhodovať s package.json)
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 
 // Značka, ku ktorému zápočtu patrí kapitola alebo typ príkladu
 function zpBadge(x) {

@@ -344,3 +344,4 @@ input.num.wide { width: 16em; max-width: 100%; }
 input.num.tiny { width: 3.4em; padding: 4px; text-align: center; }
 table.mx-in { border-collapse: collapse; }
 table.mx-in th, table.mx-in td { padding: 2px 4px; text-align: center; }
+a.btn-outline { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-radius: 12px; font-size: 0.95rem; text-align: center; }
