@@ -546,17 +546,30 @@ reg('boolean-min', 'logic', 'Boolovská funkcia: NDT, NKT, minimalizácia',
       return [pts, Logic.str(r.f) + note];
     };
     // úplný KT: konjunkcia elementárnych disjunkcií, každá obsahuje x, y, z práve raz
-    const scoreNKT = s => {
+    const scoreNKT = (s, dnf = false) => {
       const r = tryParse(s);
       if (r.err) return [0, r.err];
       const eq = Logic.equivFn(r.f, vs, fn);
-      const full = Logic.isCNF(r.f) && Logic.flat(r.f, 'and').every(c => {
-        const ls = Logic.flat(c, 'or').map(l => Logic.str(l).replace('¬', ''));
+      const full = (dnf ? Logic.isDNF(r.f) : Logic.isCNF(r.f)) && Logic.flat(r.f, dnf ? 'or' : 'and').every(c => {
+        const ls = Logic.flat(c, dnf ? 'and' : 'or').map(l => Logic.str(l).replace('¬', ''));
         return ls.length === 3 && vs.every(v => ls.includes(v));
       });
-      return [eq && full ? 1 : 0, Logic.str(r.f) + (!eq ? ' (nerealizuje f)' : !full ? ' (nie je úplný KT)' : '')];
+      return [eq && full ? 1 : 0, Logic.str(r.f) + (!eq ? ' (nerealizuje f)' : !full ? ` (nie je úplný ${dnf ? 'DT' : 'KT'})` : '')];
     };
-    const fixedOut = opt && {
+    // zadaný NKT → pýtame sa NDT, MDT, MKT
+    const fixedOut = opt?.nkt ? {
+      title: 'Boolovská funkcia: NDT, MDT, MKT',
+      statement: `Daná je formula v normálnom konjunktívnom tvare ${fm(opt.nkt)}. Napíšte jej normálny disjunktívny tvar (NDT), minimálny disjunktívny tvar (MDT) a minimálny konjunktívny tvar (MKT).`,
+      form: F.part('a) NDT', 1, F.formula('n', 'napr. (x ∧ ¬y ∧ z) ∨ (¬x ∧ y ∧ z)')) +
+        F.part('b) MDT', 2, F.formula('d', 'napr. (¬x ∧ ¬z) ∨ (y ∧ z)')) +
+        F.part('c) MKT', 2, F.formula('k', 'napr. (y ∨ ¬z) ∧ (¬x ∨ z)')),
+      check(root) {
+        const [pn, yn_] = scoreNKT(read.text(root, 'n'), true);
+        const [pa, ya] = scoreForm(read.text(root, 'd'), true, 2, mdt);
+        const [pb, yb] = scoreForm(read.text(root, 'k'), false, 2, mkt);
+        return result([P('a) NDT', pn, 1, yn_, ndt), P('b) MDT', pa, 2, ya, mdtS), P('c) MKT', pb, 2, yb, mktS)]);
+      }
+    } : opt && {
       title: 'Boolovská funkcia: NKT, MDT, MKT',
       statement: `Boolovská funkcia f(x, y, z) je daná normálnym disjunktívnym tvarom ${fm(opt.ndt)}. Nájdite jej normálny konjunktívny tvar (NKT), minimálny disjunktívny tvar (MDT) a minimálny konjunktívny tvar (MKT).`,
       form: F.part('a) NKT', 1, F.formula('n', 'napr. (x ∨ y ∨ ¬z) ∧ (¬x ∨ y ∨ z)')) +
@@ -657,6 +670,11 @@ const REL_INF = [
     sym: [1, 'x + y = y + x'],
     anti: [0, 'KP: (1, 3) ∈ R aj (3, 1) ∈ R (súčet 4), ale 1 ≠ 3'],
     trans: [1, 'ak x + y aj y + z sú párne, tak x + z = (x + y) + (y + z) − 2y je párne'] } },
+  { key: '3|(x+y)', set: 'ℤ', def: '3 delí (x + y)', fn: (x, y) => Math.abs(x + y) % 3 === 0, p: {
+    refl: [0, 'KP: (1, 1) ∉ R, lebo 1 + 1 = 2 a 3 nedelí 2'],
+    sym: [1, 'x + y = y + x, teda 3 | (x + y) ⇒ 3 | (y + x)'],
+    anti: [0, 'KP: (1, 2) ∈ R aj (2, 1) ∈ R (3 | 3), ale 1 ≠ 2'],
+    trans: [0, 'KP: (1, 2) ∈ R, (2, 1) ∈ R, ale (1, 1) ∉ R (3 nedelí 2)'] } },
   { key: 'mod3', set: 'ℤ', def: '3 delí x − y', fn: (x, y) => (x - y) % 3 === 0, p: {
     refl: [1, 'x − x = 0 = 3 · 0'],
     sym: [1, 'ak x − y = 3k, tak y − x = 3 · (−k)'],

@@ -150,7 +150,7 @@ Object.entries(ZP2_REAL).forEach(([code, v]) => {
 });
 
 // =======================
-// Dve varianty zápočtu 1 (Z-03, Z-04): ako test s hodnotením aj ako kapitoly
+// Skutočné zápočty 1 (Z-01 až Z-04): ako test s hodnotením aj ako kapitoly
 // =======================
 const ZP1_REAL = {
   'Z-01': {
@@ -158,6 +158,13 @@ const ZP1_REAL = {
       { id: 'relation-inf', opt: { key: '|x-y|<=3' } },
       { id: 'entail', opt: { S: ['!y=>x', 'y<=>z', 'y|x'], a: '!y=>x' } },
       { id: 'clauses-sat', opt: { S: ['p|q|r', 'p=>(s|t)', '!(s&!t)', '!t&!q', '!p|!r'] } }
+    ]
+  },
+  'Z-02': {
+    tasks: [
+      { id: 'relation-inf', opt: { key: '3|(x+y)' } },
+      { id: 'boolean-min', opt: { mask: 202, nkt: '(x∨y∨z)∧(x∨¬y∨z)∧(¬x∨y∨z)∧(¬x∨y∨¬z)' } },
+      { id: 'clauses-sat', opt: { S: ['z=>(x|y)', 'x|y|z', 'z|t|u', '!(t&u)', '!x&t'] } }
     ]
   },
   'Z-03': {
